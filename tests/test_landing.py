@@ -34,14 +34,13 @@ def _load_make_demo():
 def test_landing_page_has_the_approved_pitch():
     html = page()
     assert html.startswith("<!DOCTYPE html>")
-    assert "See where your agents struggle. Send a scout ahead." in html
-    assert "Repository intelligence for AI coding agents" in html
+    assert "See where your agents struggle.<span>Send a scout ahead.</span>" in html
     assert "Outrider shows where AI coding agents struggle in your codebase, and sends an ultra-fast scout ahead of them there." in html
 
 
 def test_landing_page_sections():
     html = page()
-    for anchor in ['id="problem"', 'id="map"', 'id="how"', 'id="evidence"', 'id="local"', 'id="docs"']:
+    for anchor in ['id="how"', 'id="scout"', 'id="evidence"', 'id="delivery"', 'id="start"']:
         assert anchor in html
 
 
@@ -52,7 +51,7 @@ def test_landing_page_relative_links_and_images_resolve():
     assert "demo/map.html" in relative
     assert "assets/treemap.svg" in relative
     for ref in relative:
-        assert (DOCS / ref).exists(), f"broken relative link: {ref}"
+        assert (DOCS / ref.split("#")[0]).exists(), f"broken relative link: {ref}"
 
 
 def test_landing_page_links_the_key_documents():
@@ -62,19 +61,24 @@ def test_landing_page_links_the_key_documents():
         "runs/eval-2026-12-18.md",
         "runs/eval-hard-2026-12-18.md",
         "runs/eval-hard-glm-flash-2026-12-18.md",
-        "https://github.com/tomcode1000/outrider#readme",
-        "https://github.com/tomcode1000/outrider#for-judges",
+        "docs.html",
+        "demo/map.html",
+        "https://github.com/tomcode1000/outrider",
     ]:
         assert name in html
+    docs = (DOCS / "docs.html").read_text(encoding="utf-8")
+    assert "https://github.com/tomcode1000/outrider#for-judges" in docs
 
 
 def test_landing_page_is_self_contained():
-    html = page()
-    assert "<script" not in html
-    assert "<link" not in html
-    assert "@import" not in html
-    assert not re.search(r'src="https?://', html), "no external images or scripts"
-    assert "fonts.googleapis" not in html
+    for name in ("index.html", "docs.html"):
+        html = (DOCS / name).read_text(encoding="utf-8")
+        assert not re.search(r'<link[^>]+href="https?://', html), "no external stylesheets"
+        assert not re.search(r'src="https?://', html), "no external images or scripts"
+        assert "@import" not in html and "fonts.googleapis" not in html
+    assert "<script" not in page()
+    css = (DOCS / "assets" / "site.css").read_text(encoding="utf-8")
+    assert "url(" not in css and "@import" not in css
 
 
 def test_landing_page_does_not_overclaim_network_or_hosting():
@@ -86,8 +90,8 @@ def test_landing_page_does_not_overclaim_network_or_hosting():
 
 
 def test_landing_page_keeps_semantic_colours_out_of_the_accent():
-    html = page()
-    accent = re.search(r"--accent:\s*(#[0-9a-fA-F]{6})", html).group(1).lower()
+    css = (DOCS / "assets" / "site.css").read_text(encoding="utf-8")
+    accent = re.search(r"--accent:\s*(#[0-9a-fA-F]{6})", css).group(1).lower()
     assert accent not in {c.lower() for c in LEVEL_COLOURS.values()}
     assert accent != "#3ecf8e"
 
@@ -109,10 +113,45 @@ def test_landing_page_verified_claims_are_real():
     html = page()
     claims = json.loads((DOCS / "runs" / "2026-12-18T124539Z-brief.json").read_text(encoding="utf-8"))["brief"]["claims"]
     quotes = {c["quote"].strip() for c in claims if c.get("quote")}
-    shown = re.findall(r'<li class="ok"><code>[^<]+</code> <code>([^<]+)</code>', html)
-    assert shown
+    items = re.findall(r'<li class="ok">(.*?)</li>', html, re.S)
+    shown = [q for item in items for q in re.findall(r"<code>([^<]+)</code>", item)]
+    assert len(items) == 3 and len(shown) == 2
     for quote in shown:
-        assert quote.replace("&quot;", '"') in quotes
+        assert quote in quotes
+
+
+@pytest.mark.parametrize("name", ["index.html", "docs.html"])
+def test_public_pages_contain_no_invented_content(name):
+    text = (DOCS / name).read_text(encoding="utf-8").lower()
+    for banned in ["npm ", "npx ", "node.js", "gitlab", "bitbucket", "no data is sent", "247", "74%", "2.4x", "2.4×", "92%", "ship with confidence"]:
+        assert banned not in text, f"{banned!r} found in {name}"
+
+
+def test_docs_page_sections_and_links():
+    html = (DOCS / "docs.html").read_text(encoding="utf-8")
+    for anchor in ["getting-started", "map-guide", "scout-guide", "verification", "architecture", "integrations", "evaluation", "privacy", "faq", "resources"]:
+        assert f'id="{anchor}"' in html
+        assert f'href="#{anchor}"' in html
+    for ref in re.findall(r'(?:href|src)="([^"#][^"]*)"', html):
+        if not ref.startswith(("http://", "https://")):
+            assert (DOCS / ref.split("#")[0]).exists(), f"broken link in docs.html: {ref}"
+
+
+def test_docs_page_numbers_match_the_records():
+    html = (DOCS / "docs.html").read_text(encoding="utf-8")
+    weak = json.loads((DOCS / "runs" / "eval-hard-glm-flash-2026-12-18.json").read_text(encoding="utf-8"))["summary"]
+    assert f"{weak['baseline']['mean_steps']} → {weak['briefing']['mean_steps']}" in html
+    summary = json.loads((DOCS / "assets" / "test-summary.json").read_text(encoding="utf-8"))
+    assert summary["message"].split()[0] in html
+
+
+def test_docs_page_documents_real_cli_commands():
+    from outrider.cli import _build_parser
+
+    html = (DOCS / "docs.html").read_text(encoding="utf-8")
+    sub = next(a for a in _build_parser()._actions if a.dest == "command")
+    for name in sub.choices:
+        assert f"python -m outrider {name}" in html
 
 
 # --- demo map and treemap image ---------------------------------------------
@@ -130,8 +169,13 @@ def test_demo_map_is_static_and_labelled():
 def test_demo_assets_contain_no_private_data():
     for path in (DEMO, SVG):
         text = path.read_text(encoding="utf-8")
-        for secret in ("user", "OneDrive", "fw_", "PLAN.md", ".env"):
+        for secret in ("user", "OneDrive", "fw_"):
             assert secret not in text, f"{secret} leaked into {path.name}"
+    html = DEMO.read_text(encoding="utf-8")
+    data_block = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1)
+    for private in ("PLAN.md", ".env"):
+        assert private not in data_block
+        assert private not in SVG.read_text(encoding="utf-8")
 
 
 def test_demo_files_are_all_tracked_paths():

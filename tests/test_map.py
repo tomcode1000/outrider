@@ -235,3 +235,32 @@ def test_write_map_overwrites_existing(tmp_path):
     out.write_text("old", encoding="utf-8")
     write_map(_sample_data(), out)
     assert "Outrider map" in out.read_text(encoding="utf-8")
+
+
+# --- redesigned app page -----------------------------------------------------
+
+
+def test_app_page_has_all_views():
+    html = render_html(_sample_data())
+    for needle in ['id="view-map"', 'id="detail"', 'id="scout"', 'id="view-docs"', "Repository Map", "No Sessions Yet",
+                   "Difficulty Distribution", "Scout Failed", "Verified Claims", "Dropped Claims", 'id="search"']:
+        assert needle in html
+
+
+def test_app_page_static_mode_explains_how_to_run_the_scout():
+    html = render_html(_sample_data())
+    assert 'id="scout-static"' in html
+    assert "python -m outrider serve" in html
+    assert "Static snapshot" in html
+
+
+def test_app_page_contains_no_invented_content():
+    lowered = render_html(_sample_data()).lower()
+    for banned in ["npm ", "npx ", "settings", "notifications", "activity trend", "success rate", "gitlab"]:
+        assert banned not in lowered
+
+
+def test_build_map_carries_the_package_version():
+    from outrider import __version__
+
+    assert build_map({}, "c:/work/demo")["version"] == __version__

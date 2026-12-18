@@ -1,185 +1,201 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-label="Outrider heat map of files by agent difficulty">
 <rect width="960" height="600" fill="#0f1115"/>
-<g><title>outrider/cli.py - medium (40.0)</title><rect x="1.0" y="1.0" width="231.2" height="148.0" rx="3" fill="#d99a2b"/>
-<text x="8.0" y="19.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">cli.py</text>
-<text x="8.0" y="35.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
+<g><title>docs/index.html - medium (41.7)</title><rect x="1.0" y="1.0" width="193.9" height="152.6" rx="3" fill="#d99a2b"/>
+<text x="8.0" y="19.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">index.html</text>
+<text x="8.0" y="35.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">41.7</text>
+</g>
+<g><title>outrider/cli.py - medium (40.0)</title><rect x="1.0" y="155.6" width="193.9" height="146.5" rx="3" fill="#d99a2b"/>
+<text x="8.0" y="173.6" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">cli.py</text>
+<text x="8.0" y="189.6" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
+</g>
+<g><title>outrider/signals.py - medium (40.0)</title><rect x="1.0" y="304.1" width="193.9" height="146.5" rx="3" fill="#d99a2b"/>
+<text x="8.0" y="322.1" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">signals.py</text>
+<text x="8.0" y="338.1" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
 </g>
-<g><title>outrider/signals.py - medium (40.0)</title><rect x="1.0" y="151.0" width="231.2" height="148.0" rx="3" fill="#d99a2b"/>
-<text x="8.0" y="169.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">signals.py</text>
-<text x="8.0" y="185.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
+<g><title>outrider/transcripts.py - medium (40.0)</title><rect x="1.0" y="452.5" width="193.9" height="146.5" rx="3" fill="#d99a2b"/>
+<text x="8.0" y="470.5" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">transcripts.py</text>
+<text x="8.0" y="486.5" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
 </g>
-<g><title>outrider/transcripts.py - medium (40.0)</title><rect x="1.0" y="301.0" width="231.2" height="148.0" rx="3" fill="#d99a2b"/>
-<text x="8.0" y="319.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">transcripts.py</text>
-<text x="8.0" y="335.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
+<g><title>tests/test_cli.py - medium (40.0)</title><rect x="196.9" y="1.0" width="189.0" height="150.3" rx="3" fill="#d99a2b"/>
+<text x="203.9" y="19.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_cli.py</text>
+<text x="203.9" y="35.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
 </g>
-<g><title>tests/test_cli.py - medium (40.0)</title><rect x="1.0" y="451.0" width="231.2" height="148.0" rx="3" fill="#d99a2b"/>
-<text x="8.0" y="469.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_cli.py</text>
-<text x="8.0" y="485.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
+<g><title>tests/test_evaluate.py - medium (40.0)</title><rect x="387.9" y="1.0" width="189.0" height="150.3" rx="3" fill="#d99a2b"/>
+<text x="394.9" y="19.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_evaluate.py</text>
+<text x="394.9" y="35.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
 </g>
-<g><title>tests/test_evaluate.py - medium (40.0)</title><rect x="234.2" y="1.0" width="240.3" height="142.4" rx="3" fill="#d99a2b"/>
-<text x="241.2" y="19.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_evaluate.py</text>
-<text x="241.2" y="35.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
+<g><title>tests/test_signals.py - medium (40.0)</title><rect x="579.0" y="1.0" width="189.0" height="150.3" rx="3" fill="#d99a2b"/>
+<text x="586.0" y="19.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_signals.py</text>
+<text x="586.0" y="35.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
 </g>
-<g><title>tests/test_signals.py - medium (40.0)</title><rect x="476.5" y="1.0" width="240.3" height="142.4" rx="3" fill="#d99a2b"/>
-<text x="483.5" y="19.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_signals.py</text>
-<text x="483.5" y="35.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
+<g><title>tests/test_transcripts.py - medium (40.0)</title><rect x="770.0" y="1.0" width="189.0" height="150.3" rx="3" fill="#d99a2b"/>
+<text x="777.0" y="19.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_transcripts.py</text>
+<text x="777.0" y="35.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
 </g>
-<g><title>tests/test_transcripts.py - medium (40.0)</title><rect x="718.7" y="1.0" width="240.3" height="142.4" rx="3" fill="#d99a2b"/>
-<text x="725.7" y="19.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_transcripts.py</text>
-<text x="725.7" y="35.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
+<g><title>tests/test_transcripts_edge.py - medium (40.0)</title><rect x="196.9" y="153.3" width="217.0" height="130.8" rx="3" fill="#d99a2b"/>
+<text x="203.9" y="171.3" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_transcripts_edge.py</text>
+<text x="203.9" y="187.3" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
 </g>
-<g><title>tests/test_transcripts_edge.py - medium (40.0)</title><rect x="234.2" y="145.4" width="273.9" height="124.8" rx="3" fill="#d99a2b"/>
-<text x="241.2" y="163.4" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_transcripts_edge.py</text>
-<text x="241.2" y="179.4" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">40.0</text>
+<g><title>.gitignore - medium (35.0)</title><rect x="196.9" y="286.1" width="217.0" height="114.6" rx="3" fill="#d99a2b"/>
+<text x="203.9" y="304.1" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">.gitignore</text>
+<text x="203.9" y="320.1" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">35.0</text>
 </g>
-<g><title>.gitignore - medium (35.0)</title><rect x="510.1" y="145.4" width="240.3" height="124.8" rx="3" fill="#d99a2b"/>
-<text x="517.1" y="163.4" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">.gitignore</text>
-<text x="517.1" y="179.4" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">35.0</text>
+<g><title>tests/test_map.py - medium (30.0)</title><rect x="196.9" y="402.7" width="217.0" height="98.4" rx="3" fill="#d99a2b"/>
+<text x="203.9" y="420.7" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_map.py</text>
+<text x="203.9" y="436.7" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">30.0</text>
 </g>
-<g><title>tests/test_map.py - medium (30.0)</title><rect x="752.4" y="145.4" width="206.6" height="124.8" rx="3" fill="#d99a2b"/>
-<text x="759.4" y="163.4" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_map.py</text>
-<text x="759.4" y="179.4" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">30.0</text>
+<g><title>tests/test_landing.py - easy (29.2)</title><rect x="196.9" y="503.2" width="217.0" height="95.8" rx="3" fill="#2f9e6b"/>
+<text x="203.9" y="521.2" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_landing.py</text>
+<text x="203.9" y="537.2" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">29.2</text>
 </g>
-<g><title>outrider/scout.py - easy (27.5)</title><rect x="234.2" y="272.2" width="219.9" height="107.6" rx="3" fill="#2f9e6b"/>
-<text x="241.2" y="290.2" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">scout.py</text>
-<text x="241.2" y="306.2" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">27.5</text>
+<g><title>outrider/scout.py - easy (27.5)</title><rect x="415.9" y="153.3" width="179.7" height="109.3" rx="3" fill="#2f9e6b"/>
+<text x="422.9" y="171.3" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">scout.py</text>
+<text x="422.9" y="187.3" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">27.5</text>
 </g>
-<g><title>tests/test_server.py - easy (27.5)</title><rect x="234.2" y="381.8" width="219.9" height="107.6" rx="3" fill="#2f9e6b"/>
-<text x="241.2" y="399.8" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_server.py</text>
-<text x="241.2" y="415.8" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">27.5</text>
+<g><title>scripts/make_demo.py - easy (27.5)</title><rect x="597.6" y="153.3" width="179.7" height="109.3" rx="3" fill="#2f9e6b"/>
+<text x="604.6" y="171.3" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">make_demo.py</text>
+<text x="604.6" y="187.3" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">27.5</text>
 </g>
-<g><title>tests/test_test_summary.py - easy (27.5)</title><rect x="234.2" y="491.4" width="219.9" height="107.6" rx="3" fill="#2f9e6b"/>
-<text x="241.2" y="509.4" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_test_summary.py</text>
-<text x="241.2" y="525.4" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">27.5</text>
+<g><title>tests/test_server.py - easy (27.5)</title><rect x="779.3" y="153.3" width="179.7" height="109.3" rx="3" fill="#2f9e6b"/>
+<text x="786.3" y="171.3" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_server.py</text>
+<text x="786.3" y="187.3" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">27.5</text>
 </g>
-<g><title>outrider/map.py - easy (25.0)</title><rect x="456.2" y="272.2" width="215.0" height="100.3" rx="3" fill="#2f9e6b"/>
-<text x="463.2" y="290.2" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">map.py</text>
-<text x="463.2" y="306.2" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">25.0</text>
+<g><title>tests/test_test_summary.py - easy (27.5)</title><rect x="415.9" y="264.6" width="151.9" height="129.4" rx="3" fill="#2f9e6b"/>
+<text x="422.9" y="282.6" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_test_summary.…</text>
+<text x="422.9" y="298.6" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">27.5</text>
 </g>
-<g><title>scripts/make_test_summary.py - easy (17.5)</title><rect x="673.1" y="272.2" width="152.4" height="100.3" rx="3" fill="#2f9e6b"/>
-<text x="680.1" y="290.2" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">make_test_summary.…</text>
-<text x="680.1" y="306.2" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">17.5</text>
+<g><title>outrider/map.py - easy (25.0)</title><rect x="415.9" y="395.9" width="151.9" height="117.8" rx="3" fill="#2f9e6b"/>
+<text x="422.9" y="413.9" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">map.py</text>
+<text x="422.9" y="429.9" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">25.0</text>
 </g>
-<g><title>outrider/fireworks.py - easy (15.0)</title><rect x="827.5" y="272.2" width="131.5" height="100.3" rx="3" fill="#2f9e6b"/>
-<text x="834.5" y="290.2" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">fireworks.py</text>
-<text x="834.5" y="306.2" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">15.0</text>
+<g><title>scripts/make_test_summary.py - easy (17.5)</title><rect x="415.9" y="515.7" width="151.9" height="83.3" rx="3" fill="#2f9e6b"/>
+<text x="422.9" y="533.7" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">make_test_summary.…</text>
+<text x="422.9" y="549.7" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">17.5</text>
 </g>
-<g><title>outrider/mcp_server.py - easy (15.0)</title><rect x="456.2" y="374.5" width="178.8" height="73.5" rx="3" fill="#2f9e6b"/>
-<text x="463.2" y="392.5" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">mcp_server.py</text>
-<text x="463.2" y="408.5" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">15.0</text>
+<g><title>outrider/fireworks.py - easy (15.0)</title><rect x="569.8" y="264.6" width="128.4" height="85.1" rx="3" fill="#2f9e6b"/>
+<text x="576.8" y="282.6" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">fireworks.py</text>
+<text x="576.8" y="298.6" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">15.0</text>
 </g>
-<g><title>tests/test_fireworks.py - easy (15.0)</title><rect x="456.2" y="450.0" width="178.8" height="73.5" rx="3" fill="#2f9e6b"/>
-<text x="463.2" y="468.0" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_fireworks.py</text>
-<text x="463.2" y="484.0" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">15.0</text>
+<g><title>outrider/mcp_server.py - easy (15.0)</title><rect x="700.2" y="264.6" width="128.4" height="85.1" rx="3" fill="#2f9e6b"/>
+<text x="707.2" y="282.6" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">mcp_server.py</text>
+<text x="707.2" y="298.6" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">15.0</text>
 </g>
-<g><title>tests/test_scout.py - easy (15.0)</title><rect x="456.2" y="525.5" width="178.8" height="73.5" rx="3" fill="#2f9e6b"/>
-<text x="463.2" y="543.5" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_scout.py</text>
-<text x="463.2" y="559.5" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">15.0</text>
+<g><title>tests/test_fireworks.py - easy (15.0)</title><rect x="830.6" y="264.6" width="128.4" height="85.1" rx="3" fill="#2f9e6b"/>
+<text x="837.6" y="282.6" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_fireworks.…</text>
+<text x="837.6" y="298.6" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">15.0</text>
 </g>
-<g><title>evals/tasks.json - easy (12.5)</title><rect x="637.0" y="374.5" width="160.0" height="69.1" rx="3" fill="#2f9e6b"/>
-<text x="644.0" y="392.5" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">tasks.json</text>
-<text x="644.0" y="408.5" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">12.5</text>
+<g><title>tests/test_scout.py - easy (15.0)</title><rect x="569.8" y="351.6" width="143.5" height="76.0" rx="3" fill="#2f9e6b"/>
+<text x="576.8" y="369.6" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">test_scout.py</text>
+<text x="576.8" y="385.6" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">15.0</text>
 </g>
-<g><title>outrider/evaluate.py - easy (12.5)</title><rect x="799.0" y="374.5" width="160.0" height="69.1" rx="3" fill="#2f9e6b"/>
-<text x="806.0" y="392.5" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">evaluate.py</text>
-<text x="806.0" y="408.5" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">12.5</text>
+<g><title>docs/branding.txt - easy (12.5)</title><rect x="715.4" y="351.6" width="120.8" height="76.0" rx="3" fill="#2f9e6b"/>
+<text x="722.4" y="369.6" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">branding.txt</text>
+<text x="722.4" y="385.6" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">12.5</text>
 </g>
-<g><title>evals/hidden/percent-discount.py - easy (5.0)</title><rect x="637.0" y="445.6" width="63.9" height="75.7" rx="3" fill="#2f9e6b"/>
+<g><title>docs/design-brief.md - easy (12.5)</title><rect x="838.2" y="351.6" width="120.8" height="76.0" rx="3" fill="#2f9e6b"/>
+<text x="845.2" y="369.6" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">design-brief.md</text>
+<text x="845.2" y="385.6" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">12.5</text>
 </g>
-<g><title>outrider/server.py - easy (5.0)</title><rect x="637.0" y="523.3" width="63.9" height="75.7" rx="3" fill="#2f9e6b"/>
+<g><title>docs/design-brief.txt - easy (12.5)</title><rect x="569.8" y="429.6" width="109.8" height="83.7" rx="3" fill="#2f9e6b"/>
+<text x="576.8" y="447.6" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">design-brief…</text>
+<text x="576.8" y="463.6" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">12.5</text>
 </g>
-<g><title>.github/workflows/ci.yml - easy (0.0)</title><rect x="702.9" y="445.6" width="36.4" height="20.2" rx="3" fill="#2f9e6b"/>
+<g><title>evals/tasks.json - easy (12.5)</title><rect x="569.8" y="515.3" width="109.8" height="83.7" rx="3" fill="#2f9e6b"/>
+<text x="576.8" y="533.3" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">tasks.json</text>
+<text x="576.8" y="549.3" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">12.5</text>
 </g>
-<g><title>.github/workflows/codeql.yml - easy (0.0)</title><rect x="702.9" y="467.8" width="36.4" height="20.2" rx="3" fill="#2f9e6b"/>
+<g><title>outrider/evaluate.py - easy (12.5)</title><rect x="681.6" y="429.6" width="103.6" height="88.7" rx="3" fill="#2f9e6b"/>
+<text x="688.6" y="447.6" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">evaluate.py</text>
+<text x="688.6" y="463.6" fill="#ffffff" fill-opacity="0.85" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">12.5</text>
 </g>
-<g><title>docs/branding.txt - easy (0.0)</title><rect x="702.9" y="490.0" width="36.4" height="20.2" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden/percent-discount.py - easy (5.0)</title><rect x="681.6" y="520.3" width="103.6" height="38.3" rx="3" fill="#2f9e6b"/>
+<text x="688.6" y="538.3" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">percent-dis…</text>
 </g>
-<g><title>docs/design-brief.md - easy (0.0)</title><rect x="702.9" y="512.2" width="36.4" height="20.2" rx="3" fill="#2f9e6b"/>
+<g><title>outrider/server.py - easy (5.0)</title><rect x="681.6" y="560.7" width="103.6" height="38.3" rx="3" fill="#2f9e6b"/>
+<text x="688.6" y="578.7" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">server.py</text>
 </g>
-<g><title>docs/design-brief.txt - easy (0.0)</title><rect x="702.9" y="534.4" width="36.4" height="20.2" rx="3" fill="#2f9e6b"/>
+<g><title>.github/workflows/ci.yml - easy (0.0)</title><rect x="787.2" y="429.6" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>docs/index.html - easy (0.0)</title><rect x="702.9" y="556.6" width="36.4" height="20.2" rx="3" fill="#2f9e6b"/>
+<g><title>.github/workflows/codeql.yml - easy (0.0)</title><rect x="821.9" y="429.6" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture/ledger/__init__.py - easy (0.0)</title><rect x="702.9" y="578.8" width="36.4" height="20.2" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture/ledger/__init__.py - easy (0.0)</title><rect x="856.7" y="429.6" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture/ledger/dates.py - easy (0.0)</title><rect x="741.3" y="445.6" width="34.6" height="21.3" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture/ledger/dates.py - easy (0.0)</title><rect x="891.5" y="429.6" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture/ledger/discounts.py - easy (0.0)</title><rect x="777.9" y="445.6" width="34.6" height="21.3" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture/ledger/discounts.py - easy (0.0)</title><rect x="926.2" y="429.6" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture/ledger/report.py - easy (0.0)</title><rect x="814.6" y="445.6" width="34.6" height="21.3" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture/ledger/report.py - easy (0.0)</title><rect x="787.2" y="450.0" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture/ledger/rounding.py - easy (0.0)</title><rect x="851.2" y="445.6" width="34.6" height="21.3" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture/ledger/rounding.py - easy (0.0)</title><rect x="821.9" y="450.0" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture/ledger/tax.py - easy (0.0)</title><rect x="887.8" y="445.6" width="34.6" height="21.3" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture/ledger/tax.py - easy (0.0)</title><rect x="856.7" y="450.0" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture/tests/test_ledger.py - easy (0.0)</title><rect x="924.4" y="445.6" width="34.6" height="21.3" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture/tests/test_ledger.py - easy (0.0)</title><rect x="891.5" y="450.0" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture_hard/billing/__init__.py - easy (0.0)</title><rect x="741.3" y="468.9" width="36.8" height="20.0" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture_hard/billing/__init__.py - easy (0.0)</title><rect x="926.2" y="450.0" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture_hard/billing/invoices.py - easy (0.0)</title><rect x="741.3" y="490.9" width="36.8" height="20.0" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture_hard/billing/invoices.py - easy (0.0)</title><rect x="787.2" y="470.4" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture_hard/billing/ledger.py - easy (0.0)</title><rect x="741.3" y="512.9" width="36.8" height="20.0" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture_hard/billing/ledger.py - easy (0.0)</title><rect x="821.9" y="470.4" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture_hard/billing/money.py - easy (0.0)</title><rect x="741.3" y="535.0" width="36.8" height="20.0" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture_hard/billing/money.py - easy (0.0)</title><rect x="856.7" y="470.4" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture_hard/billing/pricing.py - easy (0.0)</title><rect x="741.3" y="557.0" width="36.8" height="20.0" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture_hard/billing/pricing.py - easy (0.0)</title><rect x="891.5" y="470.4" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/fixture_hard/tests/test_billing.py - easy (0.0)</title><rect x="741.3" y="579.0" width="36.8" height="20.0" rx="3" fill="#2f9e6b"/>
+<g><title>evals/fixture_hard/tests/test_billing.py - easy (0.0)</title><rect x="926.2" y="470.4" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden/bulk-boundary.py - easy (0.0)</title><rect x="780.1" y="468.9" width="34.2" height="21.6" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden/bulk-boundary.py - easy (0.0)</title><rect x="787.2" y="490.8" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden/business-days.py - easy (0.0)</title><rect x="816.3" y="468.9" width="34.2" height="21.6" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden/business-days.py - easy (0.0)</title><rect x="821.9" y="490.8" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden/days-inclusive.py - easy (0.0)</title><rect x="852.5" y="468.9" width="34.2" height="21.6" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden/days-inclusive.py - easy (0.0)</title><rect x="856.7" y="490.8" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden/round-half-up.py - easy (0.0)</title><rect x="888.6" y="468.9" width="34.2" height="21.6" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden/round-half-up.py - easy (0.0)</title><rect x="891.5" y="490.8" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden/split-remainder.py - easy (0.0)</title><rect x="924.8" y="468.9" width="34.2" height="21.6" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden/split-remainder.py - easy (0.0)</title><rect x="926.2" y="490.8" width="32.8" height="18.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden/summarize-total.py - easy (0.0)</title><rect x="780.1" y="492.5" width="37.3" height="19.7" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden/summarize-total.py - easy (0.0)</title><rect x="787.2" y="511.2" width="29.6" height="20.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden/tax-rounding.py - easy (0.0)</title><rect x="780.1" y="514.2" width="37.3" height="19.7" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden/tax-rounding.py - easy (0.0)</title><rect x="787.2" y="533.7" width="29.6" height="20.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden/top-items.py - easy (0.0)</title><rect x="780.1" y="535.9" width="37.3" height="19.7" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden/top-items.py - easy (0.0)</title><rect x="787.2" y="556.1" width="29.6" height="20.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden/with-tax.py - easy (0.0)</title><rect x="780.1" y="557.6" width="37.3" height="19.7" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden/with-tax.py - easy (0.0)</title><rect x="787.2" y="578.6" width="29.6" height="20.4" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden_hard/checkout-order.py - easy (0.0)</title><rect x="780.1" y="579.3" width="37.3" height="19.7" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden_hard/checkout-order.py - easy (0.0)</title><rect x="818.8" y="511.2" width="33.6" height="18.0" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden_hard/coupon-stack-cap.py - easy (0.0)</title><rect x="819.4" y="492.5" width="33.4" height="22.1" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden_hard/coupon-stack-cap.py - easy (0.0)</title><rect x="854.3" y="511.2" width="33.6" height="18.0" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden_hard/overdue-days.py - easy (0.0)</title><rect x="854.8" y="492.5" width="33.4" height="22.1" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden_hard/overdue-days.py - easy (0.0)</title><rect x="889.9" y="511.2" width="33.6" height="18.0" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden_hard/prorate-month-length.py - easy (0.0)</title><rect x="890.2" y="492.5" width="33.4" height="22.1" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden_hard/prorate-month-length.py - easy (0.0)</title><rect x="925.4" y="511.2" width="33.6" height="18.0" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden_hard/running-balance-order.py - easy (0.0)</title><rect x="925.6" y="492.5" width="33.4" height="22.1" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden_hard/running-balance-order.py - easy (0.0)</title><rect x="818.8" y="531.2" width="28.5" height="21.3" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden_hard/running-balance-rounding.py - easy (0.0)</title><rect x="819.4" y="516.6" width="38.4" height="19.1" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden_hard/running-balance-rounding.py - easy (0.0)</title><rect x="818.8" y="554.4" width="28.5" height="21.3" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden_hard/split-largest-remainder.py - easy (0.0)</title><rect x="819.4" y="537.7" width="38.4" height="19.1" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden_hard/split-largest-remainder.py - easy (0.0)</title><rect x="818.8" y="577.7" width="28.5" height="21.3" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/hidden_hard/tiered-marginal.py - easy (0.0)</title><rect x="819.4" y="558.8" width="38.4" height="19.1" rx="3" fill="#2f9e6b"/>
+<g><title>evals/hidden_hard/tiered-marginal.py - easy (0.0)</title><rect x="849.2" y="531.2" width="28.5" height="21.3" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>evals/tasks_hard.json - easy (0.0)</title><rect x="819.4" y="579.9" width="38.4" height="19.1" rx="3" fill="#2f9e6b"/>
+<g><title>evals/tasks_hard.json - easy (0.0)</title><rect x="849.2" y="554.4" width="28.5" height="21.3" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>outrider/__init__.py - easy (0.0)</title><rect x="859.9" y="516.6" width="31.7" height="23.3" rx="3" fill="#2f9e6b"/>
+<g><title>outrider/__init__.py - easy (0.0)</title><rect x="849.2" y="577.7" width="28.5" height="21.3" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>outrider/__main__.py - easy (0.0)</title><rect x="893.6" y="516.6" width="31.7" height="23.3" rx="3" fill="#2f9e6b"/>
+<g><title>outrider/__main__.py - easy (0.0)</title><rect x="879.7" y="531.2" width="38.6" height="15.5" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>outrider/hook.py - easy (0.0)</title><rect x="927.3" y="516.6" width="31.7" height="23.3" rx="3" fill="#2f9e6b"/>
+<g><title>outrider/hook.py - easy (0.0)</title><rect x="920.4" y="531.2" width="38.6" height="15.5" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>pyproject.toml - easy (0.0)</title><rect x="859.9" y="541.9" width="41.3" height="17.7" rx="3" fill="#2f9e6b"/>
+<g><title>pyproject.toml - easy (0.0)</title><rect x="879.7" y="548.6" width="38.6" height="15.5" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>tests/conftest.py - easy (0.0)</title><rect x="859.9" y="561.6" width="41.3" height="17.7" rx="3" fill="#2f9e6b"/>
+<g><title>tests/conftest.py - easy (0.0)</title><rect x="920.4" y="548.6" width="38.6" height="15.5" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>tests/fixtures/projects/demo/session-a.jsonl - easy (0.0)</title><rect x="859.9" y="581.3" width="41.3" height="17.7" rx="3" fill="#2f9e6b"/>
+<g><title>tests/fixtures/projects/demo/session-a.jsonl - easy (0.0)</title><rect x="879.7" y="566.1" width="38.6" height="15.5" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>tests/fixtures/projects/demo/session-c.jsonl - easy (0.0)</title><rect x="903.2" y="541.9" width="26.9" height="27.5" rx="3" fill="#2f9e6b"/>
+<g><title>tests/fixtures/projects/demo/session-c.jsonl - easy (0.0)</title><rect x="879.7" y="583.5" width="38.6" height="15.5" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>tests/fixtures/projects/other/session-b.jsonl - easy (0.0)</title><rect x="932.1" y="541.9" width="26.9" height="27.5" rx="3" fill="#2f9e6b"/>
+<g><title>tests/fixtures/projects/other/session-b.jsonl - easy (0.0)</title><rect x="920.4" y="566.1" width="38.6" height="15.5" rx="3" fill="#2f9e6b"/>
 </g>
-<g><title>tests/test_landing.py - easy (0.0)</title><rect x="903.2" y="571.5" width="26.9" height="27.5" rx="3" fill="#2f9e6b"/>
-</g>
-<g><title>tests/test_mcp_hook.py - easy (0.0)</title><rect x="932.1" y="571.5" width="26.9" height="27.5" rx="3" fill="#2f9e6b"/>
+<g><title>tests/test_mcp_hook.py - easy (0.0)</title><rect x="920.4" y="583.5" width="38.6" height="15.5" rx="3" fill="#2f9e6b"/>
 </g>
 </svg>

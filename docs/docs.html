@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outrider Documentation</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="docs">
+  <aside>
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true"><span class="g"></span><span class="s"></span><span class="r"></span><span class="b"></span></span>Outrider</a>
+    <h5>Documentation</h5>
+    <nav aria-label="Documentation">
+      <a href="#getting-started"><svg class="i" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>Getting Started</a>
+      <a href="#map-guide"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Map Guide</a>
+      <a href="#scout-guide"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Scout Guide</a>
+      <a href="#verification"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Claim Verification</a>
+      <a href="#architecture"><svg class="i" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>Architecture</a>
+      <a href="#integrations"><svg class="i" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></svg>MCP, Hooks &amp; CLI</a>
+      <a href="#evaluation"><svg class="i" viewBox="0 0 24 24"><path d="M6 20v-6M12 20V10M18 20V4"/></svg>Evaluation</a>
+      <a href="#privacy"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Privacy</a>
+      <a href="#faq"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>FAQ</a>
+      <a href="#resources"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Resources</a>
+    </nav>
+    <div class="help">
+      <b><svg class="i" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Need help?</b>
+      <a href="https://github.com/tomcode1000/outrider/issues">Open an issue →</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="docbar">
+      <label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Search docs..." aria-label="Search docs"></label>
+      <a class="ghlink" href="https://github.com/tomcode1000/outrider"><svg class="i" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.7s-1.2-.4-3.9 1.4a13.3 13.3 0 0 0-7 0C6.3 1.6 5.1 2 5.1 2a5 5 0 0 0-.1 3.7A5.4 5.4 0 0 0 3.5 9.4c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22"/></svg>GitHub</a>
+    </div>
+
+    <div class="doc">
+      <p class="noresults" id="noresults">No sections match your search.</p>
+
+      <section id="overview">
+        <div class="dochero">
+          <div>
+            <span class="badge">Documentation</span>
+            <h1>Outrider Documentation</h1>
+            <p class="lede">Outrider shows where AI coding agents struggle in your codebase, and sends an ultra-fast scout ahead of them there.</p>
+          </div>
+          <span class="mark xl" aria-hidden="true"><span class="g"></span><span class="s"></span><span class="r"></span><span class="b"></span></span>
+        </div>
+        <div class="cards4">
+          <a class="card" href="#getting-started" style="text-decoration:none"><svg class="i" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><h3>Getting Started</h3><p>Install and open the map.</p></a>
+          <a class="card" href="#map-guide" style="text-decoration:none"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><h3>Map Guide</h3><p>How files are scored.</p></a>
+          <a class="card" href="#scout-guide" style="text-decoration:none"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><h3>Scout Guide</h3><p>Checked briefings for a task.</p></a>
+          <a class="card" href="#architecture" style="text-decoration:none"><svg class="i" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg><h3>Architecture</h3><p>How the pieces fit.</p></a>
+        </div>
+      </section>
+
+      <section id="getting-started">
+        <div class="crumb">Docs › Getting Started</div>
+        <h1>Installation &amp; Requirements</h1>
+        <p class="lede">Get Outrider running in a few minutes.</p>
+        <h3>What you'll need</h3>
+        <ul>
+          <li>Python 3.11 or newer on macOS, Linux or Windows. Outrider has no third-party runtime dependencies.</li>
+          <li>Claude Code sessions for your repository. They are saved automatically in <code>~/.claude/projects/</code>.</li>
+          <li>A Fireworks API key, only for the scout (<code>brief</code>, the Scout a Task box, MCP tool and hook). The map needs no key.</li>
+        </ul>
+        <h3>Install and run</h3>
+        <ol class="steplist">
+          <li><b>Clone and install</b><pre>git clone https://github.com/tomcode1000/outrider
+cd outrider
+python -m pip install -e ".[dev]"</pre></li>
+          <li><b>Start the local app in the repository you use Claude Code in</b><pre>python -m outrider serve --repo /path/to/your-repo</pre></li>
+          <li><b>Open the browser</b><p>Visit <code>http://127.0.0.1:8765/</code>. The page opens automatically unless you pass <code>--no-open</code>.</p></li>
+          <li><b>Add the key for the scout</b><pre>FIREWORKS_API_KEY=...   <span class="c"># in the environment, or in a .env file (gitignored)</span></pre></li>
+        </ol>
+        <div class="info"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span><code>python -m outrider</code> works wherever Python is on PATH. The short <code>outrider</code> command works when your Python Scripts directory is on PATH too.</span></div>
+      </section>
+
+      <section id="map-guide">
+        <div class="crumb">Docs › Map Guide</div>
+        <h1>Map Scoring &amp; Signals</h1>
+        <p class="lede">How files are scored and what the signals mean.</p>
+        <p>The map reads the Claude Code transcripts for your repository and scores every file the agent touched from 0 to 100. Tiles are sized and coloured by the score; click one to see the evidence and a plain-language "Why is this red?".</p>
+        <table>
+          <tr><th>Level</th><th>Score</th><th>Meaning</th></tr>
+          <tr><td><span class="lvl hard">Hard</span></td><td>60 or more</td><td>Agents repeatedly failed or came back here.</td></tr>
+          <tr><td><span class="lvl medium">Medium</span></td><td>30 to 59</td><td>Some failures or repeated work.</td></tr>
+          <tr><td><span class="lvl easy">Easy</span></td><td>below 30</td><td>Little or no evidence of struggle. A file that was only read scores 0.</td></tr>
+        </table>
+        <h3>Signals and weights</h3>
+        <table>
+          <tr><th>Signal</th><th>Weight</th><th>Saturates at</th></tr>
+          <tr><td>Tool errors on calls naming the file</td><td>35%</td><td>3</td></tr>
+          <tr><td>Failed test runs charged to the file (edited since the last passing run)</td><td>25%</td><td>2</td></tr>
+          <tr><td>Re-edits (edits beyond the first)</td><td>15%</td><td>3</td></tr>
+          <tr><td>Revisits across sessions (sessions beyond the first)</td><td>15%</td><td>2</td></tr>
+          <tr><td>Share of touching messages served by a non-fast model</td><td>10%</td><td>100%</td></tr>
+        </table>
+        <p>Every term is capped, so one bad file cannot run away with the score. Test failures are also detected from the output when the tool did not flag an error (for example <code>1 failed, 79 passed</code>).</p>
+      </section>
+
+      <section id="scout-guide">
+        <div class="crumb">Docs › Scout Guide</div>
+        <h1>Scout Brief Structure</h1>
+        <p class="lede">What a scout briefing contains, and how to run one.</p>
+        <p>The scout is an ultra-fast model called through Fireworks (default model <code>auto</code>, Nexus Auto). It explores your repository with <code>read_file</code> and <code>grep</code>, then submits claims. The hot files from your map are included so it looks there first.</p>
+        <ul>
+          <li><b>Facts</b>: a quoted line at <code>path:line</code>.</li>
+          <li><b>Symbols</b>: an identifier that exists in a file.</li>
+          <li><b>Reproducible commands</b>: a test command that really fails.</li>
+          <li><b>Verdict</b>: each claim is shown as verified or dropped, with the reason.</li>
+        </ul>
+        <h3>Run a scout</h3>
+        <pre>python -m outrider brief "Add a test for the repo path fallback in outrider/cli.py"
+python -m outrider brief "..." --json                 <span class="c"># machine-readable</span>
+python -m outrider brief "..." --save-run docs/runs   <span class="c"># save the scrubbed request/response record</span></pre>
+        <p>Options: <code>--model</code> (or <code>OUTRIDER_MODEL</code>), <code>--max-steps</code> (default 10; the last round is forced to submit), <code>--repo</code>, <code>--projects-dir</code>.</p>
+        <div class="info"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Be specific in the task: name the file or behaviour. The hook only fires when a prompt names a hard or medium file.</span></div>
+      </section>
+
+      <section id="verification">
+        <div class="crumb">Docs › Claim Verification</div>
+        <h1>Claim Verification</h1>
+        <p class="lede">How each scout claim is checked before it reaches your agent.</p>
+        <table>
+          <tr><th>Claim</th><th>Check</th></tr>
+          <tr><td>File reference (fact)</td><td>The file is inside the repo and the line at that number matches the quote.</td></tr>
+          <tr><td>Symbol</td><td>The identifier (or dotted <code>Class.method</code>) appears in the file.</td></tr>
+          <tr><td>Reproducible test (repro)</td><td>It must be a test command with no shell operators (<code>; &amp; | &lt; &gt; $ `</code>), run without a shell in the repo, and exit non-zero.</td></tr>
+          <tr><td>Anything else</td><td>Dropped.</td></tr>
+        </table>
+        <p>Dropped claims never reach the agent; the briefing lists them separately with the reason, for example <code>line 2 does not match the quote</code>.</p>
+      </section>
+
+      <section id="architecture">
+        <div class="crumb">Docs › Architecture</div>
+        <h1>Product Architecture</h1>
+        <p class="lede">From your session logs to a checked briefing.</p>
+        <div class="flow">
+          <div class="node"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Session logs</div>
+          <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="node"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Map</div>
+          <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="node ok"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Scout &amp; verify</div>
+          <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="node"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Checked briefing</div>
+        </div>
+        <h3>Key components</h3>
+        <table>
+          <tr><th>Module</th><th>Role</th></tr>
+          <tr><td><code>transcripts.py</code></td><td>Reads <code>~/.claude/projects/&lt;slug&gt;/*.jsonl</code>: tool calls, results, errors, and the model per turn.</td></tr>
+          <tr><td><code>signals.py</code></td><td>Per-file signals and the 0-100 score.</td></tr>
+          <tr><td><code>map.py</code> · <code>server.py</code></td><td>The treemap page and the local server on 127.0.0.1.</td></tr>
+          <tr><td><code>scout.py</code> · <code>fireworks.py</code></td><td>The exploration loop, claim verification, and the Fireworks client.</td></tr>
+          <tr><td><code>mcp_server.py</code> · <code>hook.py</code></td><td>Delivery into the agent.</td></tr>
+        </table>
+        <p>After each task the new session is already in the logs, so the map gets sharper without any extra recording.</p>
+      </section>
+
+      <section id="integrations">
+        <div class="crumb">Docs › MCP, Hooks &amp; CLI</div>
+        <h1>MCP, Hooks &amp; CLI</h1>
+        <p class="lede">Get the briefing where your agent already works.</p>
+        <h3>MCP tool</h3>
+        <pre>claude mcp add outrider -- python -m outrider mcp</pre>
+        <p>Exposes <code>outrider_brief</code> with a required <code>task</code> and an optional <code>repo</code>.</p>
+        <h3>Claude Code hook</h3>
+        <pre>{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "python -m outrider hook" } ] }
+    ]
+  }
+}</pre>
+        <p>Add this to <code>~/.claude/settings.json</code>. It scouts only when the prompt names a hard or medium file, prints nothing otherwise, and never blocks the prompt.</p>
+        <h3>CLI reference</h3>
+        <table>
+          <tr><th>Command</th><th>What it does</th></tr>
+          <tr><td><code>python -m outrider map</code></td><td>Writes <code>.outrider/map.html</code> and opens it (<code>--no-open</code>, <code>--out</code>).</td></tr>
+          <tr><td><code>python -m outrider serve</code></td><td>Local app with the map and the Scout a Task box (<code>--port</code>, default 8765).</td></tr>
+          <tr><td><code>python -m outrider brief "&lt;task&gt;"</code></td><td>Runs the scout and prints the checked briefing.</td></tr>
+          <tr><td><code>python -m outrider mcp</code></td><td>Runs the MCP server on stdio.</td></tr>
+          <tr><td><code>python -m outrider hook</code></td><td>The Claude Code hook.</td></tr>
+          <tr><td><code>python -m outrider eval</code></td><td>The before/after evaluation.</td></tr>
+        </table>
+      </section>
+
+      <section id="evaluation">
+        <div class="crumb">Docs › Evaluation</div>
+        <h1>Evaluation &amp; Benchmarks</h1>
+        <p class="lede">How Outrider was tested and measured.</p>
+        <p>Each task runs twice on a fresh copy of a seeded repository: once with no briefing, once with the scout's briefing. A hidden test grades the result after the agent stops.</p>
+        <table>
+          <tr><th>Set</th><th>Fixer</th><th>Baseline</th><th>Briefing</th><th>Mean steps</th></tr>
+          <tr><td>Easy, 10 tasks</td><td>deepseek-v4p1-flash-1214-ultrafast</td><td>10/10</td><td>10/10</td><td>6.0 → 4.6</td></tr>
+          <tr><td>Hard, 8 tasks</td><td>deepseek-v4p1-flash-1214-ultrafast</td><td>7/8</td><td>7/8</td><td>6.12 → 5.12</td></tr>
+          <tr><td>Hard, 8 tasks</td><td>glm-flash-latest (same briefings)</td><td>6/8</td><td>7/8</td><td>5.5 → 4.88</td></tr>
+        </table>
+        <p>Small samples: one run per condition on seeded repositories. Reports: <a href="runs/eval-2026-12-18.md">easy</a> · <a href="runs/eval-hard-2026-12-18.md">hard</a> · <a href="runs/eval-hard-glm-flash-2026-12-18.md">weaker fixer</a> · <a href="runs/2026-12-18T124539Z-brief.json">live brief</a>. 636 automated tests run in CI on Linux and Windows, Python 3.11 and 3.12.</p>
+      </section>
+
+      <section id="privacy">
+        <div class="crumb">Docs › Privacy</div>
+        <h1>Privacy &amp; Local Architecture</h1>
+        <p class="lede">Your repository stays on your machine.</p>
+        <ul>
+          <li>Transcripts are read where Claude Code saved them; nothing is uploaded.</li>
+          <li>No account and no database. The app runs on 127.0.0.1 and serves nothing from disk.</li>
+          <li>The map makes no network requests.</li>
+          <li>The scout sends the task and the files it reads to Fireworks. That is the only network request.</li>
+          <li>The API key is read from the environment or a gitignored <code>.env</code> and is scrubbed from every error and saved record.</li>
+        </ul>
+      </section>
+
+      <section id="faq">
+        <div class="crumb">Docs › FAQ</div>
+        <h1>Troubleshooting &amp; FAQ</h1>
+        <p class="lede">Common issues and how to fix them.</p>
+        <details class="faq"><summary>No sessions recorded / "No transcripts found"</summary><p>Run Claude Code in the repository first, then reload. Run Outrider from that repository or pass <code>--repo</code>; point <code>--projects-dir</code> at another Claude projects folder if needed.</p></details>
+        <details class="faq"><summary>"FIREWORKS_API_KEY is not set"</summary><p>Only the scout needs it. Set it in the environment or put <code>FIREWORKS_API_KEY=...</code> in <code>.env</code>.</p></details>
+        <details class="faq"><summary>The repository map shows nothing red</summary><p>The map only scores evidence in your transcripts: tool errors, failed test runs, re-edits and revisits. A short, clean session produces mostly green files.</p></details>
+        <details class="faq"><summary>Claims being dropped</summary><p>A claim is dropped when its quote does not match the line, the symbol is missing, the command is not a test command or contains shell operators, or the command passes. Dropped claims are listed with the reason and never reach the agent.</p></details>
+        <details class="faq"><summary>Scout request failures</summary><p>Check the key and your network. If a model is unavailable, pass <code>--model</code> with another Fireworks model id.</p></details>
+        <details class="faq"><summary>Port already in use</summary><p>Run <code>python -m outrider serve --port 8766</code>.</p></details>
+        <details class="faq"><summary>"outrider: command not found"</summary><p>Use <code>python -m outrider</code> instead; your Python Scripts directory is not on PATH.</p></details>
+      </section>
+
+      <section id="resources">
+        <div class="crumb">Docs › Resources</div>
+        <h1>GitHub &amp; Project Resources</h1>
+        <p class="lede">The project and its evidence.</p>
+        <ul>
+          <li><a href="https://github.com/tomcode1000/outrider">GitHub repository</a>: source code, issues and the README.</li>
+          <li><a href="https://github.com/tomcode1000/outrider#for-judges">For judges</a>: every claim linked to its evidence.</li>
+          <li><a href="https://github.com/tomcode1000/outrider/blob/main/RESEARCH.md">Research</a>: why a verified scout, not notes files.</li>
+          <li><a href="demo/map.html">Demo map</a>: a static snapshot of Outrider's own repository.</li>
+          <li><a href="runs/2026-12-18T124539Z-brief.json">Evaluation and run records</a> in <code>docs/runs/</code>.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+(function () {
+  var input = document.getElementById("q");
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".doc section"));
+  var links = Array.prototype.slice.call(document.querySelectorAll(".docs aside nav a"));
+  input.addEventListener("input", function () {
+    var q = input.value.trim().toLowerCase();
+    var shown = 0;
+    sections.forEach(function (s) {
+      var hit = !q || s.textContent.toLowerCase().indexOf(q) !== -1;
+      s.classList.toggle("hide", !hit);
+      if (hit) shown += 1;
+    });
+    document.getElementById("noresults").style.display = shown ? "none" : "block";
+  });
+  function mark() {
+    var id = window.location.hash.slice(1);
+    links.forEach(function (a) { a.classList.toggle("active", a.getAttribute("href") === "#" + id); });
+  }
+  window.addEventListener("hashchange", mark);
+  mark();
+})();
+</script>
+</body>
+</html>

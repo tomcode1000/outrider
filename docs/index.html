@@ -5,276 +5,179 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Outrider shows where AI coding agents struggle in your codebase, and sends an ultra-fast scout ahead of them there.">
 <title>Outrider — See where your agents struggle. Send a scout ahead.</title>
-<style>
-  :root {
-    --bg: #ffffff; --bg-soft: #f7f8fa; --text: #111827; --muted: #5b6472; --line: #e5e7eb;
-    --accent: #2f6fe4; --accent-ink: #ffffff;
-    --dark: #0f1115; --dark-panel: #171a21; --dark-line: #2a2f3a; --dark-text: #e6e9ef; --dark-muted: #8b93a7;
-    --hard: #d64545; --medium: #d99a2b; --easy: #2f9e6b;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
-  a { color: var(--accent); }
-  code { font-family: var(--mono); font-size: .92em; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-
-  header.top { border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(255,255,255,.94); z-index: 5; }
-  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .01em; color: var(--text); text-decoration: none; font-size: 17px; }
-  .mark { display: grid; grid-template-columns: 7px 7px 7px; grid-template-rows: 7px 7px; gap: 2px; }
-  .mark span { border-radius: 1.5px; background: #c9ced6; }
-  .mark span.lead { background: var(--accent); }
-  nav.links a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
-  nav.links a:hover { color: var(--text); }
-  nav.links a.gh { color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
-
-  .hero { padding: 72px 0 32px; text-align: center; }
-  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; margin: 0 0 14px; }
-  .hero h1 { font-size: clamp(34px, 5.4vw, 56px); line-height: 1.08; letter-spacing: -.02em; margin: 0 auto 18px; max-width: 820px; }
-  .hero p.lead { font-size: 19px; color: var(--muted); max-width: 720px; margin: 0 auto 28px; }
-  .buttons a { display: inline-block; padding: 11px 20px; border-radius: 8px; font-weight: 600; text-decoration: none; margin: 0 6px 10px; font-size: 15px; }
-  .buttons a.primary { background: var(--accent); color: var(--accent-ink); }
-  .buttons a.secondary { border: 1px solid var(--line); color: var(--text); background: var(--bg); }
-  .trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; color: var(--muted); font-size: 14px; margin: 18px 0 0; padding: 0; list-style: none; }
-  .trust li::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: middle; }
-
-  .shot { margin: 40px auto 0; max-width: 960px; background: var(--dark); border: 1px solid var(--dark-line); border-radius: 12px; padding: 12px; }
-  .shot .bar { display: flex; justify-content: space-between; color: var(--dark-muted); font-size: 13px; padding: 2px 4px 10px; }
-  .shot .bar b { color: var(--dark-text); font-weight: 600; }
-  .shot img { display: block; width: 100%; height: auto; border-radius: 6px; }
-  .shot .legend { display: flex; gap: 16px; color: var(--dark-muted); font-size: 13px; padding: 10px 4px 2px; }
-  .shot .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-  .shot .legend .hard::before { background: var(--hard); } .shot .legend .medium::before { background: var(--medium); } .shot .legend .easy::before { background: var(--easy); }
-  .caption { text-align: center; color: var(--muted); font-size: 13px; margin: 10px 0 0; }
-
-  section.block { padding: 72px 0; border-top: 1px solid var(--line); }
-  section.soft { background: var(--bg-soft); }
-  .kicker { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; margin: 0 0 10px; }
-  h2 { font-size: clamp(26px, 3.4vw, 34px); line-height: 1.15; letter-spacing: -.015em; margin: 0 0 14px; max-width: 720px; }
-  p.body { color: var(--muted); font-size: 17px; max-width: 680px; margin: 0; }
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
-
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 32px; counter-reset: step; }
-  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
-  .steps .card::before { counter-increment: step; content: counter(step); display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; background: var(--accent); color: var(--accent-ink); margin-bottom: 10px; }
-  .card h3 { font-size: 16px; margin: 0 0 6px; }
-  .card p { margin: 0; color: var(--muted); font-size: 15px; }
-
-  .signals { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; color: var(--muted); font-size: 15px; }
-  .signals li::before { content: "— "; color: var(--accent); }
-
-  .brief { background: var(--dark); color: var(--dark-text); border-radius: 12px; border: 1px solid var(--dark-line); padding: 18px 20px; font-size: 14px; }
-  .brief .task { color: var(--dark-muted); font-size: 13px; margin-bottom: 4px; }
-  .brief .meta { color: var(--dark-muted); font-size: 12.5px; margin: 0 0 14px; }
-  .brief h4 { margin: 14px 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dark-muted); }
-  .brief ul { margin: 0; padding-left: 18px; }
-  .brief li { margin: 6px 0; }
-  .brief li.ok::marker { color: var(--easy); }
-  .brief li.no::marker { color: var(--hard); }
-  .brief code { background: var(--dark-panel); border-color: var(--dark-line); color: var(--dark-text); }
-  .brief .note { color: var(--dark-muted); }
-  .brief .example { border-top: 1px dashed var(--dark-line); margin-top: 14px; padding-top: 6px; }
-
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 30px; }
-  .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
-  .stat b { display: block; font-size: 28px; letter-spacing: -.01em; }
-  .stat .n { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
-  .stat p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
-  .fine { color: var(--muted); font-size: 14px; margin-top: 16px; max-width: 760px; }
-
-  .surfaces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 28px; }
-  pre { background: var(--dark); color: var(--dark-text); border-radius: 10px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 var(--mono); margin: 22px 0 0; }
-  pre .c { color: var(--dark-muted); }
-
-  ul.docs { list-style: none; padding: 0; margin: 26px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; }
-  ul.docs li { padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
-  ul.docs li a { font-weight: 600; text-decoration: none; }
-  ul.docs li span { display: block; color: var(--muted); font-size: 14px; }
-
-  .closing { text-align: center; padding: 80px 0; border-top: 1px solid var(--line); }
-  .closing h2 { margin: 0 auto 22px; }
-  footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 13.5px; }
-
-  @media (max-width: 860px) {
-    .split, .signals, ul.docs { grid-template-columns: 1fr; }
-    .steps, .stats, .surfaces { grid-template-columns: 1fr 1fr; }
-    nav.links a:not(.gh) { display: none; }
-  }
-  @media (max-width: 520px) { .steps, .stats, .surfaces { grid-template-columns: 1fr; } }
-</style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Outrider home"><span class="mark" aria-hidden="true"><span></span><span></span><span class="lead"></span><span></span><span></span><span></span></span>Outrider</a>
-    <nav class="links">
-      <a href="#map">Product</a>
-      <a href="#how">How it works</a>
-      <a href="#evidence">Evidence</a>
-      <a href="#docs">Docs</a>
-      <a class="gh" href="https://github.com/tomcode1000/outrider">View on GitHub</a>
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"><span class="g"></span><span class="s"></span><span class="r"></span><span class="b"></span></span>Outrider</a>
+    <nav>
+      <a href="#how">Product</a>
+      <a href="docs.html">Docs</a>
+      <a href="https://github.com/tomcode1000/outrider">GitHub</a>
+      <a class="btn primary small" href="#start">Get Started</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
   <div class="wrap hero">
-    <p class="eyebrow">Repository intelligence for AI coding agents</p>
-    <h1>See where your agents struggle. Send a scout ahead.</h1>
-    <p class="lead">Outrider maps the files your coding agents keep struggling with, using Claude Code session logs already on your machine. Before the next task in a hard area, it sends an ultra-fast scout to build a briefing, and checks every claim before your agent sees it.</p>
-    <div class="buttons">
-      <a class="primary" href="demo/map.html">Explore the map</a>
-      <a class="secondary" href="https://github.com/tomcode1000/outrider#readme">Read the docs</a>
+    <div>
+      <h1>Outrider</h1>
+      <p class="tag">See where your agents struggle.<span>Send a scout ahead.</span></p>
+      <p class="lead">Outrider maps the files your coding agents keep struggling with, using Claude Code session logs already on your machine. Before the next task in a hard area, it sends an ultra-fast scout to build a briefing, and checks every claim before your agent sees it.</p>
+      <div class="buttons">
+        <a class="btn primary" href="#start">Get Started <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn" href="docs.html">View Docs</a>
+        <a class="btn" href="demo/map.html">Explore the map</a>
+      </div>
+      <div class="built"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Built with Fireworks Nexus</div>
     </div>
-    <ul class="trust">
-      <li>Local-first</li>
-      <li>Built from existing session logs</li>
-      <li>Checked claims</li>
-      <li>No account or database</li>
-    </ul>
-
-    <div class="shot">
-      <div class="bar"><span><b>Outrider map</b> · outrider · 70 files</span><span>127.0.0.1:8765</span></div>
-      <a href="demo/map.html"><img src="assets/treemap.svg" width="960" height="600" alt="Treemap of Outrider's own repository: each tile is a file, sized and coloured by how much coding agents struggled there"></a>
-      <div class="legend"><span class="hard">hard</span><span class="medium">medium</span><span class="easy">easy</span></div>
-    </div>
-    <p class="caption">A real snapshot: the map of Outrider's own repository, built from the sessions that wrote it. <a href="demo/map.html">Open it and click a file.</a></p>
+    <a class="window" href="demo/map.html" aria-label="Open the demo map">
+      <div class="chrome"><i></i><i></i><i></i></div>
+      <div class="body">
+        <div class="mini-side">
+          <b><span class="mark" aria-hidden="true"><span class="g"></span><span class="s"></span><span class="r"></span><span class="b"></span></span>Outrider</b>
+          <div class="on">Map</div><div>Scout a Task</div><div>Docs</div>
+        </div>
+        <div class="mini-main">
+          <h3>Repository Map</h3>
+          <img src="assets/treemap.svg" width="960" height="600" alt="Treemap of Outrider's own repository: each tile is a file, sized and coloured by how much coding agents struggled there">
+          <div class="legend"><span class="lvl hard">hard</span><span class="lvl medium">medium</span><span class="lvl easy">easy</span></div>
+        </div>
+      </div>
+    </a>
   </div>
 
-  <section class="block soft" id="problem">
+  <section class="block" id="how">
     <div class="wrap">
-      <p class="kicker">The problem</p>
-      <h2>Your agents don't struggle everywhere. They struggle somewhere.</h2>
-      <p class="body">A few files collect retries, failed tests and repeated edits. Each session shows only its own work. Outrider connects the trail so you can see the hard parts of the repo, and gives the next task a better starting point there.</p>
-    </div>
-  </section>
-
-  <section class="block" id="map">
-    <div class="wrap split">
-      <div>
-        <p class="kicker">See where</p>
-        <h2>A heat map backed by the session trail.</h2>
-        <p class="body">Find the files that cost agents the most effort. Open any file to inspect the evidence behind its score.</p>
-        <ul class="signals">
-          <li>Edits and re-edits</li>
-          <li>Tool errors</li>
-          <li>Failed test runs</li>
-          <li>Messages touching it</li>
-          <li>Sessions that came back to it</li>
-          <li>Fast vs strong model mix</li>
-        </ul>
-        <p class="fine">Scores are 0-100 with fixed, documented weights; every term is capped so one bad file cannot run away with the score. <a href="https://github.com/tomcode1000/outrider#how-a-file-gets-its-score">How a file gets its score</a>.</p>
-      </div>
-      <div>
-        <p class="kicker">Scout ahead</p>
-        <h2>A briefing that has to prove itself.</h2>
-        <p class="body">Before work starts in a hot area, an ultra-fast model explores the repo. Outrider checks each proposed fact, symbol and reproduction command. Unverified claims are dropped, with the reason shown.</p>
-        <div class="brief" style="margin-top: 22px;">
-          <div class="task">Task: Add a test for the repo path fallback in outrider/cli.py</div>
-          <p class="meta">Live run · scout <code>deepseek-v4p1-flash-1214-ultrafast</code> via Nexus Auto · 6 steps · 9 submitted, 9 verified, 0 dropped</p>
-          <h4>Verified claims (excerpt)</h4>
-          <ul>
-            <li class="ok"><code>outrider/cli.py:81</code> <code>return str(path.resolve()) if path.exists() else repo</code> <span class="note">the fallback branch under test</span></li>
-            <li class="ok"><code>_repo_root</code> in <code>outrider/cli.py</code> <span class="note">found at line 74; already imported by the tests</span></li>
-            <li class="ok"><code>outrider/cli.py:151</code> <code>repo_root = _repo_root(repo or ".")</code> <span class="note">a second fallback layer with no test yet</span></li>
-          </ul>
-          <div class="example">
-            <h4>When a claim does not check out</h4>
-            <ul>
-              <li class="no"><span class="note">[fact] line 2 does not match the quote; it is: return a + b</span></li>
-            </ul>
-          </div>
-        </div>
-        <p class="fine">Verified claims come from the saved <a href="runs/2026-12-18T124539Z-brief.json">live run record</a>. The dropped line shows the format of a rejected claim; that run dropped none.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="block soft" id="how">
-    <div class="wrap">
-      <p class="kicker">How it works</p>
-      <h2>Session trail → file map → checked briefing → next session.</h2>
+      <h2>How It Works</h2>
+      <p class="subtitle">From the logs you already have to a checked briefing.</p>
       <div class="steps">
-        <div class="card"><h3>The agent leaves a trail</h3><p>Claude Code already saves every tool call, error and the model Nexus routed each turn. Nothing new to record.</p></div>
-        <div class="card"><h3>The map makes patterns visible</h3><p>Outrider scores every file the agent touched and draws the heat map: hard, medium, easy.</p></div>
-        <div class="card"><h3>The scout checks the ground ahead</h3><p>Before a task in a hot area, an ultra-fast model proposes facts, symbols and failing tests. Only what verifies reaches the agent.</p></div>
-        <div class="card"><h3>The loop closes itself</h3><p>The new session is already in the logs, so the map gets sharper after every task. The developer stays in control.</p></div>
+        <div class="step">
+          <span class="num">1</span>
+          <h3>Map Your Repository</h3>
+          <p>Outrider reads your local Claude Code session logs and scores every file the agent touched.</p>
+          <div class="art"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        </div>
+        <svg class="i arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="step">
+          <span class="num">2</span>
+          <h3>Identify Pain Points</h3>
+          <p>See the hard files and the evidence behind them: failed tests, tool errors, re-edits and revisits.</p>
+          <div class="art"><svg class="i" viewBox="0 0 24 24"><path d="M6 20v-6M12 20V10M18 20V4"/></svg></div>
+        </div>
+        <svg class="i arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="step">
+          <span class="num">3</span>
+          <h3>Send a Scout Brief</h3>
+          <p>Before a task in a hot area, an ultra-fast model explores the repo. Only claims that verify reach your agent.</p>
+          <div class="art ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
+        </div>
       </div>
-      <div class="surfaces">
-        <div class="card"><h3>Claude Code hook</h3><p>Automatic when a prompt names a hot file; silent otherwise; never blocks a prompt.</p></div>
-        <div class="card"><h3>MCP tool</h3><p><code>outrider_brief</code>, callable by the agent itself.</p></div>
-        <div class="card"><h3>CLI</h3><p><code>outrider brief "&lt;task&gt;"</code> in the terminal.</p></div>
-        <div class="card"><h3>Local web app</h3><p>The map and a "Scout a task" box on <code>127.0.0.1</code>.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="scout">
+    <div class="wrap">
+      <h2>A Briefing That Proves Itself</h2>
+      <p class="subtitle">Every fact, symbol and failing test is checked. Anything that does not check out is dropped, with the reason.</p>
+      <div class="results">
+        <div class="rcard ok">
+          <div class="rhead"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Verified Claims<span class="count">9</span></div>
+          <ul class="claims">
+            <li class="ok"><span class="t">The fallback branch under test</span><span class="s">outrider/cli.py:81  <code>return str(path.resolve()) if path.exists() else repo</code></span></li>
+            <li class="ok"><span class="t">The helper the tests already import</span><span class="s">_repo_root in outrider/cli.py (found at line 74)</span></li>
+            <li class="ok"><span class="t">A second fallback layer with no test yet</span><span class="s">outrider/cli.py:151  <code>repo_root = _repo_root(repo or ".")</code></span></li>
+          </ul>
+        </div>
+        <div class="rcard no">
+          <div class="rhead"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>Dropped Claims<span class="count">0</span></div>
+          <ul class="claims">
+            <li class="no"><span class="t">Example of a rejected claim</span><span class="s">Reason: line 2 does not match the quote; it is: return a + b</span></li>
+          </ul>
+        </div>
       </div>
+      <p class="fine">Live run: task "Add a test for the repo path fallback in outrider/cli.py", scout <code>deepseek-v4p1-flash-1214-ultrafast</code> via Nexus Auto, 6 steps, 9 submitted, 9 verified, 0 dropped (<a href="runs/2026-12-18T124539Z-brief.json">raw record</a>). That run dropped nothing, so the dropped card shows the format of a rejected claim.</p>
     </div>
   </section>
 
   <section class="block" id="evidence">
     <div class="wrap">
-      <p class="kicker">Measured in our seeded evaluations</p>
-      <h2>Show the work. State the limits.</h2>
+      <h2>What We Measured</h2>
+      <p class="subtitle">Real runs, small samples, raw records linked.</p>
       <div class="stats">
-        <div class="stat"><b>6/8 → 7/8</b><span class="n">n = 8 hard tasks · weaker fixer</span><p>With <code>glm-flash-latest</code> as the fixer, the same scout briefings turned one failing task into a pass.</p></div>
-        <div class="stat"><b>−16%</b><span class="n">n = 8 hard tasks · ultra-fast fixer</span><p>Fewer steps to a fix (6.12 → 5.12). Pass rate equal at 7/8.</p></div>
-        <div class="stat"><b>−23%</b><span class="n">n = 10 easy tasks · ultra-fast fixer</span><p>Fewer steps to a fix (6.0 → 4.6). Pass rate equal at 10/10.</p></div>
-        <div class="stat"><b>9 / 9</b><span class="n">live brief · Nexus Auto</span><p>Claims verified, 0 dropped, in a saved run against Fireworks.</p></div>
+        <div class="stat ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><b>6/8 → 7/8</b><span class="t">Hard tasks passed</span><span class="s">weaker fixer (glm-flash-latest) with the same briefings, n = 8</span></div>
+        <div class="stat"><svg class="i" viewBox="0 0 24 24"><path d="M6 20v-6M12 20V10M18 20V4"/></svg><b>−16%</b><span class="t">Fewer steps</span><span class="s">hard set, ultra-fast fixer: 6.12 → 5.12, n = 8</span></div>
+        <div class="stat warn"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><b>−23%</b><span class="t">Fewer steps</span><span class="s">easy set, ultra-fast fixer: 6.0 → 4.6, n = 10</span></div>
+        <div class="stat ok"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><b>9 / 9</b><span class="t">Claims verified</span><span class="s">live brief via Nexus Auto: 9 verified, 0 dropped</span></div>
       </div>
-      <p class="fine">Small samples: 8-10 tasks per set, one run per condition, seeded repositories. These are measurements from our runs, not guarantees. Every number links back to a raw record in the <a href="https://github.com/tomcode1000/outrider#eval">README eval section</a>. 627 automated tests run in CI on Linux and Windows.</p>
+      <p class="fine">Pass rates were equal for the ultra-fast fixer (10/10 easy, 7/8 hard); the step reductions are the effect there. One run per condition on seeded repositories, so these are measurements, not guarantees. Reports: <a href="runs/eval-hard-glm-flash-2026-12-18.md">weaker fixer</a> · <a href="runs/eval-hard-2026-12-18.md">hard set</a> · <a href="runs/eval-2026-12-18.md">easy set</a>. 636 automated tests run in CI on Linux and Windows.</p>
     </div>
   </section>
 
-  <section class="block soft" id="local">
-    <div class="wrap split">
-      <div>
-        <p class="kicker">Local-first</p>
-        <h2>Your repo stays on your machine.</h2>
-        <p class="body">Outrider reads local Claude Code logs and runs as a local web app on 127.0.0.1. The only thing that leaves is the scout's request to Fireworks. No account, no database, no hosted dashboard.</p>
+  <section class="block" id="delivery">
+    <div class="wrap">
+      <h2>Where the Briefing Goes</h2>
+      <p class="subtitle">The scout reaches your agent where it already works.</p>
+      <div class="cards4">
+        <div class="card"><svg class="i" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg><h3>Claude Code Hook</h3><p>Runs when a prompt names a hard or medium file; silent otherwise; never blocks a prompt.</p></div>
+        <div class="card"><svg class="i" viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg><h3>MCP Tool</h3><p><code>outrider_brief</code>, which the agent can call itself.</p></div>
+        <div class="card"><svg class="i" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></svg><h3>CLI</h3><p><code>python -m outrider brief "&lt;task&gt;"</code> from your terminal.</p></div>
+        <div class="card"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Local Interface</h3><p>The map and a Scout a Task box on 127.0.0.1.</p></div>
       </div>
-      <div>
-        <p class="kicker">Run it</p>
-        <pre><span class="c"># Python 3.11+. The map needs nothing else.</span>
+    </div>
+  </section>
+
+  <section class="block" id="start">
+    <div class="wrap">
+      <h2>Run It Locally</h2>
+      <p class="subtitle">Python 3.11 or newer. Your repo stays on your machine; the only thing that leaves is the scout's request to Fireworks.</p>
+      <div class="run">
+        <div>
+          <pre><span class="c"># install</span>
+git clone https://github.com/tomcode1000/outrider
+cd outrider
 python -m pip install -e ".[dev]"
+
+<span class="c"># in the repo you use Claude Code in</span>
 python -m outrider serve
-<span class="c"># scout features: FIREWORKS_API_KEY in env or .env</span>
-python -m outrider brief "fix the rounding bug in app/calc.py"
-claude mcp add outrider -- python -m outrider mcp</pre>
-      </div>
-    </div>
-  </section>
 
-  <section class="block" id="docs">
-    <div class="wrap">
-      <p class="kicker">Docs</p>
-      <h2>Documents for builders and judges.</h2>
-      <ul class="docs">
-        <li><a href="https://github.com/tomcode1000/outrider#readme">README</a><span>Problem, quickstart, the UI, how the pieces fit, scoring, eval tables</span></li>
-        <li><a href="https://github.com/tomcode1000/outrider#for-judges">For judges</a><span>Every claim with a one-click link to its evidence</span></li>
-        <li><a href="demo/map.html">Demo map</a><span>Static snapshot of Outrider's own repository; click any file</span></li>
-        <li><a href="runs/2026-12-18T124539Z-brief.json">Live brief record</a><span>Real Fireworks responses through Nexus Auto, key scrubbed</span></li>
-        <li><a href="runs/eval-hard-glm-flash-2026-12-18.md">Weaker-fixer eval</a><span>Same briefings, <code>glm-flash-latest</code> fixer: 6/8 → 7/8</span></li>
-        <li><a href="runs/eval-hard-2026-12-18.md">Hard eval</a><span>8 billing tasks, ultra-fast fixer</span></li>
-        <li><a href="runs/eval-2026-12-18.md">Easy eval</a><span>10 ledger tasks, ultra-fast fixer</span></li>
-        <li><a href="https://github.com/tomcode1000/outrider/tree/main/outrider">Source</a><span>transcripts, signals, map, scout, fireworks, server, mcp, hook, evaluate</span></li>
-      </ul>
-    </div>
-  </section>
+<span class="c"># scout features need a Fireworks key</span>
+<span class="c"># FIREWORKS_API_KEY in the environment or a .env file</span></pre>
+          <p style="margin-top:18px"><a class="btn" href="https://github.com/tomcode1000/outrider"><svg class="i" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.7s-1.2-.4-3.9 1.4a13.3 13.3 0 0 0-7 0C6.3 1.6 5.1 2 5.1 2a5 5 0 0 0-.1 3.7A5.4 5.4 0 0 0 3.5 9.4c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22"/></svg>View on GitHub <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+        </div>
+        <div class="term">
+          <div class="chrome"><i></i><i></i><i></i></div>
+          <pre><span class="p">&gt;</span> python -m outrider serve
 
-  <section class="closing">
-    <div class="wrap">
-      <h2>Give the next task a better starting point.</h2>
-      <div class="buttons">
-        <a class="primary" href="demo/map.html">Explore the map</a>
-        <a class="secondary" href="https://github.com/tomcode1000/outrider">View on GitHub</a>
+Outrider is serving /path/to/your-repo
+open: <span class="url">http://127.0.0.1:8765/</span>
+Ctrl+C to stop.</pre>
+        </div>
       </div>
     </div>
   </section>
 </main>
 
-<footer>
+<footer class="site">
   <div class="wrap">
-    Outrider · built for the Fireworks Ultra-fast Buildathon (Indie track) · every line written in a Claude Code session routed through Fireworks Nexus.
+    <div class="cols">
+      <div>
+        <a class="brand" href="#top"><span class="mark" aria-hidden="true"><span class="g"></span><span class="s"></span><span class="r"></span><span class="b"></span></span>Outrider</a>
+        <p>See where your agents struggle.<br>Send a scout ahead.</p>
+        <a class="gh" href="https://github.com/tomcode1000/outrider" aria-label="Outrider on GitHub"><svg class="i" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.7s-1.2-.4-3.9 1.4a13.3 13.3 0 0 0-7 0C6.3 1.6 5.1 2 5.1 2a5 5 0 0 0-.1 3.7A5.4 5.4 0 0 0 3.5 9.4c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22"/></svg></a>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul><li><a href="demo/map.html">Map</a></li><li><a href="#scout">Scout</a></li><li><a href="docs.html">Docs</a></li></ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul><li><a href="docs.html">Documentation</a></li><li><a href="https://github.com/tomcode1000/outrider">GitHub</a></li><li><a href="https://github.com/tomcode1000/outrider/blob/main/RESEARCH.md">Research</a></li><li><a href="docs.html#evaluation">Evaluation records</a></li></ul>
+      </div>
+    </div>
+    <div class="bottom"><span>© 2026 Outrider. Built with Fireworks Nexus.</span><span class="localpill">Local First</span></div>
   </div>
 </footer>
 </body>
