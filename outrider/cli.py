@@ -80,7 +80,9 @@ def _build_parser() -> argparse.ArgumentParser:
     eval_cmd.add_argument("--tasks", default="evals/tasks.json")
     eval_cmd.add_argument("--hidden", default="evals/hidden")
     eval_cmd.add_argument("--work-dir", default=".outrider/eval")
-    eval_cmd.add_argument("--model", default=None, help="Fireworks model id (default: OUTRIDER_MODEL or 'auto')")
+    eval_cmd.add_argument("--model", default=None, help="Fireworks model id for the scout (default: OUTRIDER_MODEL or 'auto')")
+    eval_cmd.add_argument("--fixer-model", default=None, help="Fireworks model id for the fixing agent (default: same as --model)")
+    eval_cmd.add_argument("--reuse-briefings", default=None, metavar="REPORT_JSON", help="Load briefings from a previous report")
     eval_cmd.add_argument("--max-steps", type=int, default=None, help="Override per-task step limit")
     eval_cmd.add_argument("--out", default=None, help="Save the raw report JSON here")
     eval_cmd.add_argument("--report", default=None, help="Also write the markdown report here")
@@ -292,6 +294,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         forwarded = ["--fixture", args.fixture, "--tasks", args.tasks, "--hidden", args.hidden, "--work-dir", args.work_dir]
         if args.model:
             forwarded += ["--model", args.model]
+        if args.fixer_model:
+            forwarded += ["--fixer-model", args.fixer_model]
+        if args.reuse_briefings:
+            forwarded += ["--reuse-briefings", args.reuse_briefings]
         if args.max_steps is not None:
             forwarded += ["--max-steps", str(args.max_steps)]
         if args.out:

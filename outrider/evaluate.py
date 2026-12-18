@@ -375,6 +375,7 @@ def run_eval(
     max_steps: int | None = None,
     clock: Callable[[], float] = time.monotonic,
     progress: Callable[[str], None] | None = None,
+    scout_model: str | None = None,
 ) -> dict[str, Any]:
     """Run every task in every condition and return the JSON-serialisable report."""
     results: list[TaskResult] = []
@@ -405,6 +406,7 @@ def run_eval(
     return {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "model": getattr(client, "model", None),
+        "scout_model": scout_model or getattr(client, "model", None),
         "tasks": [asdict(t) for t in tasks],
         "briefings": dict(briefings),
         "summary": summary,
@@ -415,10 +417,14 @@ def run_eval(
 def render_report(report: dict[str, Any]) -> str:
     """Markdown summary table of a report returned by :func:`run_eval`."""
     summary = report.get("summary", {})
+    scout_model = report.get("scout_model")
+    model_line = f"Fixer model: `{report.get('model')}`"
+    if scout_model and scout_model != report.get("model"):
+        model_line += f" · Scout model: `{scout_model}`"
     lines = [
         "# Outrider eval",
         "",
-        f"Model: `{report.get('model')}` · generated {report.get('generated_at')} · {len(report.get('tasks', []))} tasks",
+        f"{model_line} · generated {report.get('generated_at')} · {len(report.get('tasks', []))} tasks",
         "",
         "| Condition | Passed | Pass rate | Mean steps | Mean edits | Mean seconds |",
         "|---|---|---|---|---|---|",
@@ -450,19 +456,34 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tasks", default=str(DEFAULT_TASKS))
     parser.add_argument("--hidden", default=str(DEFAULT_HIDDEN))
     parser.add_argument("--work-dir", default=str(DEFAULT_WORK_DIR))
-    parser.add_argument("--model", default=None, help="Fireworks model id (default: OUTRIDER_MODEL or 'auto')")
+    parser.add_argument("--model", default=None, help="Fireworks model id for the scout (default: OUTRIDER_MODEL or 'auto')")
+    parser.add_argument("--fixer-model", default=None, help="Fireworks model id for the fixing agent (default: same as --model)")
+    parser.add_argument("--reuse-briefings", default=None, metavar="REPORT_JSON", help="Load the briefings from a previous report instead of running the scout again")
     parser.add_argument("--max-steps", type=int, default=None, help="Override per-task step limit")
     parser.add_argument("--out", default=None, help="Save the raw report JSON here")
     parser.add_argument("--report", default=None, help="Also write the markdown report here")
     return parser
 
 
-def main(argv: list[str] | None = None, client: Any = None) -> int:
+def load_briefings(path: str | Path) -> dict[str, str]:
+    """Read the ``briefings`` map out of a previous eval report."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise TaskFileError(f"could not read briefings from {path}: {exc}") from None
+    briefings = data.get("briefings") if isinstance(data, dict) else None
+    if not isinstance(briefings, dict) or not all(isinstance(v, str) for v in briefings.values()):
+        raise TaskFileError(f"{path} has no briefings map")
+    return briefings
+
+
+def main(argv: list[str] | None = None, client: Any = None, fixer_client: Any = None) -> int:
     from .fireworks import FireworksClient, FireworksError
 
     args = build_parser().parse_args(argv)
     try:
         tasks = load_tasks(args.tasks, args.fixture)
+        reused = load_briefings(args.reuse_briefings) if args.reuse_briefings else None
     except TaskFileError as exc:
         print(f"outrider eval: {exc}", file=sys.stderr)
         return 2
@@ -471,26 +492,36 @@ def main(argv: list[str] | None = None, client: Any = None) -> int:
         if not client.api_key:
             print("outrider eval: FIREWORKS_API_KEY is not set", file=sys.stderr)
             return 2
+    if fixer_client is None:
+        fixer_client = client if not args.fixer_model else FireworksClient(model=args.fixer_model)
 
     def progress(message: str) -> None:
         print(message, file=sys.stderr, flush=True)
 
     try:
-        progress(f"generating {len(tasks)} briefings with the scout ...")
-        briefings = generate_briefings(tasks, args.fixture, client)
+        if reused is not None:
+            missing = [t.id for t in tasks if t.id not in reused]
+            if missing:
+                raise TaskFileError(f"reused briefings are missing tasks: {', '.join(missing)}")
+            briefings = {t.id: reused[t.id] for t in tasks}
+            progress(f"reusing {len(briefings)} briefings")
+        else:
+            progress(f"generating {len(tasks)} briefings with the scout ...")
+            briefings = generate_briefings(tasks, args.fixture, client)
         work_root = Path(args.work_dir)
         work_root.mkdir(parents=True, exist_ok=True)
         report = run_eval(
             tasks,
             args.fixture,
             args.hidden,
-            client,
+            fixer_client,
             briefings,
             work_root=work_root,
             max_steps=args.max_steps,
             progress=progress,
+            scout_model=getattr(client, "model", None),
         )
-    except FireworksError as exc:
+    except (FireworksError, TaskFileError) as exc:
         print(f"outrider eval: {exc}", file=sys.stderr)
         return 1
 

@@ -552,6 +552,111 @@ def test_main_fireworks_error_exits_1(tmp_path, capsys):
     assert "HTTP 500" in capsys.readouterr().err
 
 
+def test_load_briefings(tmp_path):
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps({"briefings": {"a": "brief a", "b": "brief b"}}), encoding="utf-8")
+    assert evaluate.load_briefings(path) == {"a": "brief a", "b": "brief b"}
+    for bad in ['{"briefings": "nope"}', '{"briefings": {"a": 1}}', "{}", "[]"]:
+        path.write_text(bad, encoding="utf-8")
+        with pytest.raises(TaskFileError, match="no briefings map"):
+            evaluate.load_briefings(path)
+    with pytest.raises(TaskFileError, match="could not read"):
+        evaluate.load_briefings(tmp_path / "missing.json")
+    path.write_text("{broken", encoding="utf-8")
+    with pytest.raises(TaskFileError, match="could not read"):
+        evaluate.load_briefings(path)
+
+
+def _eval_inputs(tmp_path):
+    fixture = tmp_path / "fixture"
+    (fixture / "pkg").mkdir(parents=True)
+    (fixture / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (fixture / "pkg" / "mod.py").write_text("def add(a, b):\n    return a - b\n", encoding="utf-8")
+    hidden = tmp_path / "hidden"
+    hidden.mkdir()
+    (hidden / "t1.py").write_text("from pkg.mod import add\n\ndef test_add():\n    assert add(2, 3) == 5\n", encoding="utf-8")
+    tasks = _write_eval_inputs(tmp_path)
+    return fixture, hidden, tasks
+
+
+def test_main_reuses_briefings_without_running_the_scout(tmp_path, capsys):
+    fixture, hidden, tasks = _eval_inputs(tmp_path)
+    previous = tmp_path / "previous.json"
+    previous.write_text(json.dumps({"briefings": {"t1": "CUSTOM REUSED BRIEF"}}), encoding="utf-8")
+    client = FullFakeClient()
+    code = evaluate.main(
+        ["--fixture", str(fixture), "--tasks", str(tasks), "--hidden", str(hidden), "--work-dir", str(tmp_path / "work"), "--reuse-briefings", str(previous)],
+        client=client,
+    )
+    assert code == 0
+    capsys.readouterr()
+    # No message list should have carried the scout system prompt.
+    assert not any("Outrider's scout" in (m[0]["content"] if m else "") for m in client.calls)
+    assert any("CUSTOM REUSED BRIEF" in m[0]["content"] for m in client.calls)
+
+
+def test_main_reuse_briefings_missing_task_exits_1(tmp_path, capsys):
+    fixture, hidden, tasks = _eval_inputs(tmp_path)
+    previous = tmp_path / "previous.json"
+    previous.write_text(json.dumps({"briefings": {"other": "x"}}), encoding="utf-8")
+    code = evaluate.main(
+        ["--fixture", str(fixture), "--tasks", str(tasks), "--hidden", str(hidden), "--work-dir", str(tmp_path / "work"), "--reuse-briefings", str(previous)],
+        client=FullFakeClient(),
+    )
+    assert code == 1
+    assert "missing tasks: t1" in capsys.readouterr().err
+
+
+def test_main_with_separate_fixer_model(tmp_path, capsys):
+    fixture, hidden, tasks = _eval_inputs(tmp_path)
+    scout = FullFakeClient()
+    scout.model = "scout-model"
+    fixer = FullFakeClient()
+    fixer.model = "fixer-model"
+    out = tmp_path / "report.json"
+    code = evaluate.main(
+        ["--fixture", str(fixture), "--tasks", str(tasks), "--hidden", str(hidden), "--work-dir", str(tmp_path / "work"), "--out", str(out)],
+        client=scout,
+        fixer_client=fixer,
+    )
+    stdout = capsys.readouterr().out
+    assert code == 0
+    assert "Fixer model: `fixer-model` · Scout model: `scout-model`" in stdout
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["model"] == "fixer-model"
+    assert data["scout_model"] == "scout-model"
+    # The scout generated the briefings; the fixer ran the tasks.
+    assert any("Outrider's scout" in m[0]["content"] for m in scout.calls)
+    assert not any("Outrider's scout" in m[0]["content"] for m in fixer.calls)
+    assert len(fixer.calls) == 4  # two agent runs (baseline, briefing) x two chat calls each
+
+
+def test_render_report_same_model_omits_scout_line():
+    report = {
+        "model": "m",
+        "scout_model": "m",
+        "generated_at": "2026-12-18T00:00:00Z",
+        "tasks": [],
+        "summary": {},
+        "results": [],
+    }
+    markdown = render_report(report)
+    assert "Fixer model: `m`" in markdown
+    assert "Scout model" not in markdown
+
+
+def test_cli_eval_forwards_fixer_options(monkeypatch, capsys):
+    from outrider.cli import main as cli_main
+
+    seen = {}
+    monkeypatch.setattr("outrider.evaluate.main", lambda argv: seen.setdefault("argv", argv) and 0)
+    cli_main(["eval", "--model", "scout-m", "--fixer-model", "fixer-m", "--reuse-briefings", "prev.json", "--out", "o.json"])
+    argv = seen["argv"]
+    assert ["--model", "scout-m"] == argv[argv.index("--model") : argv.index("--model") + 2]
+    assert ["--fixer-model", "fixer-m"] == argv[argv.index("--fixer-model") : argv.index("--fixer-model") + 2]
+    assert ["--reuse-briefings", "prev.json"] == argv[argv.index("--reuse-briefings") : argv.index("--reuse-briefings") + 2]
+
+
 def test_cli_eval_help():
     from outrider.cli import main as cli_main
 

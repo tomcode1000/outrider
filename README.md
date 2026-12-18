@@ -28,7 +28,7 @@ Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fi
 | The local server (`outrider serve`): loopback only, no files served from disk, POST `/api/brief` requires JSON and is size-capped, the map is cached, and the live scout panel renders verified vs dropped claims | [tests/test_server.py](tests/test_server.py) · [outrider/server.py](outrider/server.py) |
 | Before/after eval on 10 seeded tasks (`deepseek-v4p1-flash-1214-ultrafast`): baseline 10/10, briefing 10/10; mean steps 6.0 → 4.6, mean seconds 13.95 → 12.56 | [docs/runs/eval-2026-12-18.md](docs/runs/eval-2026-12-18.md) · [raw JSON](docs/runs/eval-2026-12-18.json) |
 | Harder eval (8 billing tasks, subtler and multi-file bugs, same model): baseline 7/8, briefing 7/8; mean steps 6.12 → 5.12, mean seconds 14.28 → 12.86 | [docs/runs/eval-hard-2026-12-18.md](docs/runs/eval-hard-2026-12-18.md) · [raw JSON](docs/runs/eval-hard-2026-12-18.json) |
-| 594 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
+| 600 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
 | Security scanning on every push | [CodeQL workflow](.github/workflows/codeql.yml) |
 
 Live demo and demo video: coming before submission (Dec 20).
@@ -64,7 +64,7 @@ python -m outrider brief "..." --model deepseek-v4p1-flash-1214-ultrafast --json
 python -m outrider brief "..." --save-run docs/runs              # also save the scrubbed request/response record
 python -m outrider eval --model deepseek-v4p1-flash-1214-ultrafast --out docs/runs/eval.json
 
-python -m pytest                           # 594 tests
+python -m pytest                           # 600 tests
 ```
 
 `python -m outrider ...` works everywhere Python is on PATH. If your Python's `Scripts` directory is on PATH (common on macOS/Linux and python.org installs on Windows), the short `outrider ...` form works too; on Microsoft Store Python for Windows it usually does not.
@@ -134,6 +134,8 @@ Both conditions solved all 10 tasks; with the briefing the model reached a fix i
 | briefing | 7/8 | 88% | 5.12 | 2.0 | 12.86 |
 
 Same pattern as the easy set: the briefing reduced steps (6.12 → 5.12, -16%) and time slightly, and did not change the pass rate. Both conditions failed `checkout-order`, the one task that needed a change in a third module (`tiered_price`) that neither run made. Raw runs: [docs/runs/eval-hard-2026-12-18.json](docs/runs/eval-hard-2026-12-18.json).
+
+The harness can also separate the two roles: `--model` picks the scout's model, `--fixer-model` the fixing agent's, and `--reuse-briefings <report.json>` reuses the briefings from an earlier run so two fixers are compared on identical briefings.
 
 ## How a file gets its score
 
