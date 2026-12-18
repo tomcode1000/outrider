@@ -66,7 +66,7 @@ def test_summarise_sums_multiple_suites(tmp_path):
         encoding="utf-8",
     )
     summary = _load().summarise(xml)
-    assert summary["message"] == "7 passed, 1 failed"
+    assert summary["message"] == "7 passed, 1 failed, 2 skipped"
     assert summary["color"] == "red"
 
 
