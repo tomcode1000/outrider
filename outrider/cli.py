@@ -39,8 +39,18 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _repo_root(repo: str) -> str:
+    """Resolve ``repo`` against the current directory only if it exists here.
+
+    A path in another platform's spelling (``c:/work/demo`` on Linux) is kept
+    as written; ``Path.resolve()`` would otherwise glue it under the cwd.
+    """
+    path = Path(repo)
+    return str(path.resolve()) if path.exists() else repo
+
+
 def cmd_map(repo: str, projects_dir: str) -> int:
-    repo_root = Path(repo).resolve()
+    repo_root = _repo_root(repo)
     sessions = load_sessions(projects_dir=projects_dir, repo=repo_root)
     if not sessions:
         print(f"No transcripts found for {repo_root} under {projects_dir}")

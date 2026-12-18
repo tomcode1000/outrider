@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from outrider import __version__
-from outrider.cli import main
+from outrider.cli import _repo_root, main
 
 PROJECTS = Path(__file__).parent / "fixtures" / "projects"
 
@@ -24,6 +24,17 @@ def test_map_lists_repo_relative_files(capsys):
     main(["map", "--repo", "c:/work/demo", "--projects-dir", str(PROJECTS)])
     out = capsys.readouterr().out
     assert "files:       3" in out  # app/calc.py, pkg/util.py, __init__.py
+
+
+def test_repo_root_keeps_foreign_path_as_written():
+    # Regression: on Linux, Path("c:/work/demo").resolve() glued it under the cwd.
+    assert _repo_root("c:/work/demo") == "c:/work/demo"
+
+
+def test_repo_root_resolves_existing_relative_path(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "sub").mkdir()
+    assert _repo_root("sub") == str((tmp_path / "sub").resolve())
 
 
 def test_map_default_repo_is_relative_dot(monkeypatch, tmp_path, capsys):
