@@ -351,3 +351,9 @@ def test_update_hero_rewrites_stats_and_donut():
     assert 'data-stat="files">10<' in out and 'data-stat="hard">1<' in out and 'data-stat="medium">3<' in out
     assert 'data-pct="hard">10%<' in out and 'data-pct="medium">30%<' in out and 'data-pct="easy">60%<' in out
     assert "conic-gradient(#d64545 0.0deg 36.0deg, #d99a2b 36.0deg 144.0deg, #2f9e6b 144.0deg 360.0deg)" in out
+
+
+def test_demo_map_says_it_is_an_example():
+    html = DEMO.read_text(encoding="utf-8")
+    assert "Example map: this is Outrider's own repository." in html
+    assert '$("example-banner").hidden = !data.note;' in html

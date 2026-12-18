@@ -342,6 +342,8 @@ _TEMPLATE = r"""<!DOCTYPE html>
   .docgrid p { color: var(--muted); margin: 0 0 10px; }
   code, .code { font-family: var(--mono); font-size: 12.5px; }
   .code { display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-top: 6px; color: var(--text); word-break: break-all; }
+  .banner { display: flex; gap: 12px; align-items: flex-start; background: rgba(59,130,246,.10); border: 1px solid rgba(59,130,246,.35); border-radius: 10px; padding: 12px 16px; margin-bottom: 22px; }
+  .banner svg { color: var(--accent); margin-top: 2px; }
   .bottomnav { display: none; }
   @media (max-width: 900px) {
     .grid, .dbody, .results, .docgrid { grid-template-columns: 1fr; }
@@ -381,6 +383,10 @@ _TEMPLATE = r"""<!DOCTYPE html>
     </header>
 
     <section id="view-map" class="view">
+      <div class="banner" id="example-banner" hidden>
+        <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <div><b>Example map: this is Outrider's own repository.</b> Your map is built from your own Claude Code sessions, on your machine. Run <code>python -m outrider serve</code> in your project to see yours.</div>
+      </div>
       <div class="head">
         <div>
           <h1>Repository Map</h1>
@@ -522,6 +528,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
   });
 
   $("mode").textContent = data.live ? "Local Mode" : "Static snapshot";
+  $("example-banner").hidden = !data.note;
   $("ver").textContent = data.version ? "v" + data.version : "";
   if (data.live) {
     $("reload").hidden = false;
