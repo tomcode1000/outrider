@@ -27,6 +27,7 @@ Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fi
 | The before/after eval harness: fresh workspace per run, exact-match edits, hidden tests added only after the agent stops, original fixture never touched, API failures counted as failed runs | [tests/test_evaluate.py](tests/test_evaluate.py) · [outrider/evaluate.py](outrider/evaluate.py) |
 | The local server (`outrider serve`): loopback only, no files served from disk, POST `/api/brief` requires JSON and is size-capped, the map is cached, and the live scout panel renders verified vs dropped claims | [tests/test_server.py](tests/test_server.py) · [outrider/server.py](outrider/server.py) |
 | Before/after eval on 10 seeded tasks (`deepseek-v4p1-flash-1214-ultrafast`): baseline 10/10, briefing 10/10; mean steps 6.0 → 4.6, mean seconds 13.95 → 12.56 | [docs/runs/eval-2026-12-18.md](docs/runs/eval-2026-12-18.md) · [raw JSON](docs/runs/eval-2026-12-18.json) |
+| Harder eval (8 billing tasks, subtler and multi-file bugs, same model): baseline 7/8, briefing 7/8; mean steps 6.12 → 5.12, mean seconds 14.28 → 12.86 | [docs/runs/eval-hard-2026-12-18.md](docs/runs/eval-hard-2026-12-18.md) · [raw JSON](docs/runs/eval-hard-2026-12-18.json) |
 | 594 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
 | Security scanning on every push | [CodeQL workflow](.github/workflows/codeql.yml) |
 
@@ -122,6 +123,17 @@ Model: `deepseek-v4p1-flash-1214-ultrafast` for both the scout and the fixer, 10
 | briefing | 10/10 | 100% | 4.6 | 1.1 | 12.56 |
 
 Both conditions solved all 10 tasks; with the briefing the model reached a fix in fewer steps (4.6 vs 6.0, -23%) and slightly less time. An earlier run before the hidden discount test was relaxed to a half-cent tolerance and two prompts were clarified scored baseline 7/10 and briefing 9/10 ([docs/runs/eval-2026-12-18-run1.md](docs/runs/eval-2026-12-18-run1.md), [raw](docs/runs/eval-2026-12-18-run1.json)).
+
+### Harder set
+
+`evals/fixture_hard` (`billing` package) and `evals/tasks_hard.json` hold 8 harder tasks: marginal pricing tiers, coupon stacking with a 50% cap, overdue days and proration against real month lengths, running-balance ordering and per-entry rounding, and a multi-file `checkout` that depends on the other modules. All 8 hidden tests fail on the seeded repo; a reference fix passes the whole suite.
+
+| Condition | Passed | Pass rate | Mean steps | Mean edits | Mean seconds |
+|---|---|---|---|---|---|
+| baseline | 7/8 | 88% | 6.12 | 1.5 | 14.28 |
+| briefing | 7/8 | 88% | 5.12 | 2.0 | 12.86 |
+
+Same pattern as the easy set: the briefing reduced steps (6.12 → 5.12, -16%) and time slightly, and did not change the pass rate. Both conditions failed `checkout-order`, the one task that needed a change in a third module (`tiered_price`) that neither run made. Raw runs: [docs/runs/eval-hard-2026-12-18.json](docs/runs/eval-hard-2026-12-18.json).
 
 ## How a file gets its score
 
