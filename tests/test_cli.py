@@ -130,10 +130,108 @@ def test_map_with_missing_projects_dir_exits_nonzero(tmp_path, capsys):
     assert "No transcripts found" in out
 
 
-def test_brief_is_a_stub_for_now(capsys):
+def test_brief_without_api_key_exits_2(monkeypatch, capsys):
+    monkeypatch.delenv("FIREWORKS_API_KEY", raising=False)
     code = main(["brief", "fix the rounding bug"])
     assert code == 2
-    assert "not built yet" in capsys.readouterr().err
+    assert "FIREWORKS_API_KEY is not set" in capsys.readouterr().err
+
+
+class _ScriptedClient:
+    def __init__(self, claims=None, error=None):
+        self.claims = claims if claims is not None else [{"kind": "fact", "path": "a.py", "line": 1, "quote": "x = 1"}]
+        self.error = error
+        self.calls = []
+
+    def chat(self, messages, tools=None, **kwargs):
+        from outrider.fireworks import ChatResponse
+
+        self.calls.append(messages)
+        if self.error:
+            raise self.error
+        call = {"id": "c1", "type": "function", "function": {"name": "submit_brief", "arguments": json.dumps({"claims": self.claims})}}
+        return ChatResponse(content=None, model="fast-1", tool_calls=[call])
+
+
+def _tiny_repo(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "a.py").write_text("x = 1\ny = 2\n", encoding="utf-8")
+    return repo
+
+
+def test_cmd_brief_renders_briefing(tmp_path, capsys):
+    from outrider.cli import cmd_brief
+
+    repo = _tiny_repo(tmp_path)
+    client = _ScriptedClient()
+    code = cmd_brief("fix a.py", repo=str(repo), projects_dir=str(tmp_path / "none"), client=client)
+    out = capsys.readouterr().out
+    assert code == 0
+    assert out.startswith("# Outrider briefing: fix a.py")
+    assert "- `a.py:1` — `x = 1`" in out
+    assert "1 submitted, 1 verified, 0 dropped" in out
+    assert len(client.calls) == 1
+
+
+def test_cmd_brief_json_output(tmp_path, capsys):
+    from outrider.cli import cmd_brief
+
+    repo = _tiny_repo(tmp_path)
+    code = cmd_brief("fix a.py", repo=str(repo), projects_dir=str(tmp_path / "none"), as_json=True, client=_ScriptedClient())
+    data = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert data["task"] == "fix a.py"
+    assert data["verified"] == 1
+    assert data["claims"][0]["path"] == "a.py"
+    assert data["model"] == "fast-1"
+
+
+def test_cmd_brief_fireworks_error_exits_1(tmp_path, capsys):
+    from outrider.cli import cmd_brief
+    from outrider.fireworks import FireworksError
+
+    repo = _tiny_repo(tmp_path)
+    code = cmd_brief("fix a.py", repo=str(repo), projects_dir=str(tmp_path / "none"), client=_ScriptedClient(error=FireworksError("HTTP 500")))
+    assert code == 1
+    assert "HTTP 500" in capsys.readouterr().err
+
+
+def test_cmd_brief_passes_hot_files_to_scout(tmp_path, capsys):
+    from outrider.cli import cmd_brief, hot_files
+
+    repo = _tiny_repo(tmp_path)
+    projects = tmp_path / "projects"
+    (projects / "slug").mkdir(parents=True)
+    cwd = str(repo.resolve())
+    records = [
+        {"type": "assistant", "cwd": cwd, "message": {"id": "m1", "model": "fast-1", "content": [
+            {"type": "tool_use", "id": "e1", "name": "Edit", "input": {"file_path": "a.py"}}]}},
+        {"type": "user", "cwd": cwd, "message": {"content": [{"type": "tool_result", "tool_use_id": "e1", "content": "ok"}]}},
+        {"type": "assistant", "cwd": cwd, "message": {"id": "m2", "model": "fast-1", "content": [
+            {"type": "tool_use", "id": "e2", "name": "Edit", "input": {"file_path": "a.py"}}]}},
+        {"type": "user", "cwd": cwd, "message": {"content": [{"type": "tool_result", "tool_use_id": "e2", "content": "ok"}]}},
+        {"type": "assistant", "cwd": cwd, "message": {"id": "m3", "model": "fast-1", "content": [
+            {"type": "tool_use", "id": "b1", "name": "Bash", "input": {"command": "pytest -q"}}]}},
+        {"type": "user", "cwd": cwd, "message": {"content": [
+            {"type": "tool_result", "tool_use_id": "b1", "content": "1 failed", "is_error": True}]}},
+        {"type": "assistant", "cwd": cwd, "message": {"id": "m4", "model": "flash-1", "content": [
+            {"type": "tool_use", "id": "b2", "name": "Bash", "input": {"command": "pytest -q"}}]}},
+        {"type": "user", "cwd": cwd, "message": {"content": [
+            {"type": "tool_result", "tool_use_id": "b2", "content": "1 failed", "is_error": True}]}},
+    ]
+    (projects / "slug" / "s.jsonl").write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
+
+    hot = hot_files(str(repo.resolve()), str(projects))
+    assert [h.path for h in hot] == ["a.py"]
+    assert hot[0].level == "medium"
+
+    client = _ScriptedClient()
+    code = cmd_brief("fix a.py", repo=str(repo), projects_dir=str(projects), client=client)
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "Hot files (from your transcripts):" in out
+    assert "- a.py — medium" in out
 
 
 def test_version_flag(capsys):
@@ -206,11 +304,20 @@ def test_module_entry_point_runs(tmp_path):
 
     root = Path(__file__).parents[1]
     result = subprocess.run(
-        [sys.executable, "-m", "outrider", "brief", "x"],
+        [sys.executable, "-m", "outrider", "--version"],
         cwd=root,
         capture_output=True,
         text=True,
         timeout=30,
     )
-    assert result.returncode == 2
-    assert "not built yet" in result.stderr
+    assert result.returncode == 0
+    assert "outrider" in result.stdout
+
+
+def test_mcp_and_hook_help_available(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["mcp", "--help"])
+    assert exc.value.code == 0
+    with pytest.raises(SystemExit) as exc:
+        main(["hook", "--help"])
+    assert exc.value.code == 0

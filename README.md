@@ -20,7 +20,10 @@ Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fi
 | Difficulty signals per file: edits and re-edits, tool errors, failed test commands (including failures the tool did not flag as errors), cross-session revisits, strong-model share | [tests/test_signals.py](tests/test_signals.py) · [outrider/signals.py](outrider/signals.py) |
 | The heat map is a squarified treemap: rectangles cover the canvas, never overlap, stay in bounds, area proportional to weight | [tests/test_map.py](tests/test_map.py) · [outrider/map.py](outrider/map.py) |
 | The map page is self-contained: no external requests, strict Content-Security-Policy, embedded data cannot break out of its script tag | [tests/test_map.py](tests/test_map.py) |
-| 310 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
+| Every scout claim is checked mechanically: quoted lines must match, symbols must exist in the file, repro commands must be test commands with no shell operators and must actually fail. Unverified claims are dropped | [tests/test_scout.py](tests/test_scout.py) · [outrider/scout.py](outrider/scout.py) |
+| The scout's Fireworks client: request shape, response parsing, HTTP/network/timeout errors, and the API key is scrubbed from every error message | [tests/test_fireworks.py](tests/test_fireworks.py) · [outrider/fireworks.py](outrider/fireworks.py) |
+| MCP tool `outrider_brief` (stdio JSON-RPC) and the Claude Code `UserPromptSubmit` hook, which never blocks a prompt | [tests/test_mcp_hook.py](tests/test_mcp_hook.py) · [outrider/mcp_server.py](outrider/mcp_server.py) · [outrider/hook.py](outrider/hook.py) |
+| 486 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
 | Security scanning on every push | [CodeQL workflow](.github/workflows/codeql.yml) |
 
 Live demo and demo video: coming before submission (Dec 20).
@@ -32,10 +35,13 @@ What is built right now:
 - **Transcript parser** (`outrider/transcripts.py`): turns `~/.claude/projects/<slug>/*.jsonl` into sessions, assistant messages grouped by API response, tool calls (with the model that issued them) and paired tool results with error flags.
 - **Difficulty signals** (`outrider/signals.py`): per-file edits, tool errors, failed test runs, revisits across sessions and strong-model share, combined into a 0-100 score with fixed, documented weights.
 - **Heat map** (`outrider map`): writes `.outrider/map.html`, a self-contained page with a treemap (red = agents struggle, green = easy) and a click-through detail panel showing every signal behind a file's score.
-- **CLI**: `outrider map` builds the page. `outrider brief` is a stub.
+- **Scout** (`outrider brief "<task>"`): an ultra-fast model (Fireworks, OpenAI-compatible API) explores the repo with `read_file` and `grep` tools, submits claims, and only the mechanically verified claims reach the briefing. Repro commands are restricted to test commands with no shell operators, run without a shell, and must fail.
+- **Agent integrations**: MCP server (`outrider mcp`) exposing `outrider_brief`, and a Claude Code `UserPromptSubmit` hook (`outrider hook`) that scouts only when the prompt names a hot file.
 - **CI**: pytest on Ubuntu + Windows (Python 3.11, 3.12), test-summary badge data, CodeQL.
 
-Next: the ultra-fast scout (`outrider brief`, MCP tool, Claude Code hook) and the before/after eval.
+In CI the scout runs against a scripted fake model; a saved live Fireworks run will be added under `docs/runs/` once recorded.
+
+Next: the before/after eval (cheap model with vs without a briefing on a seeded repo).
 
 ## Run it
 
@@ -43,10 +49,33 @@ Next: the ultra-fast scout (`outrider brief`, MCP tool, Claude Code hook) and th
 pip install -e ".[dev]"
 outrider map            # build the heat map from local transcripts and open it
 outrider map --no-open  # write .outrider/map.html without opening a browser
+export FIREWORKS_API_KEY=...   # never commit this
+outrider brief "fix the rounding bug in app/calc.py"   # scout a task (model: auto by default)
+outrider brief "..." --model deepseek-v4p1-flash-1214-ultrafast --json
 pytest                  # run the tests
 ```
 
-Everything runs locally. Nothing is sent anywhere.
+`map` and the transcript parsing stay entirely local. `brief` (and the hook / MCP tool) send the task and the files the scout reads to Fireworks. The model is `OUTRIDER_MODEL` or `--model`, defaulting to `auto` (Nexus Auto); pin an ultra-fast id if you want one model.
+
+### Plug it into your agent
+
+MCP (Claude Code and other MCP clients):
+
+```bash
+claude mcp add outrider -- outrider mcp
+```
+
+Claude Code hook (`~/.claude/settings.json`):
+
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "outrider hook" } ] }
+    ]
+  }
+}
+```
 
 ## How a file gets its score
 

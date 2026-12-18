@@ -1,0 +1,155 @@
+"""Minimal Fireworks (OpenAI-compatible) chat client, standard library only.
+
+Endpoint: ``https://api.fireworks.ai/inference/v1/chat/completions``
+Key: ``FIREWORKS_API_KEY`` (never logged, never written to disk).
+Model: ``OUTRIDER_MODEL`` or the ``model`` argument; defaults to ``auto``
+(Nexus Auto), which lets Nexus pick the model for each call. Set it to an
+ultra-fast model id (for example ``deepseek-v4p1-flash-1214-ultrafast``) to
+pin the scout to one model.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, field
+from typing import Any
+
+DEFAULT_BASE_URL = "https://api.fireworks.ai/inference/v1"
+DEFAULT_MODEL = "auto"
+API_KEY_ENV = "FIREWORKS_API_KEY"
+MODEL_ENV = "OUTRIDER_MODEL"
+BASE_URL_ENV = "FIREWORKS_BASE_URL"
+
+
+class FireworksError(RuntimeError):
+    """Any failure talking to Fireworks (missing key, HTTP error, bad reply)."""
+
+
+@dataclass
+class ChatResponse:
+    content: str | None
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
+    model: str | None = None
+    usage: dict[str, Any] = field(default_factory=dict)
+    raw: dict[str, Any] = field(default_factory=dict)
+
+
+def scrub(text: str, secret: str | None) -> str:
+    """Remove the API key from text that may end up in logs or errors."""
+    if secret:
+        text = text.replace(secret, "[redacted]")
+    return text
+
+
+def parse_chat_response(payload: dict[str, Any]) -> ChatResponse:
+    """Turn an OpenAI-compatible chat completion payload into a ChatResponse."""
+    choices = payload.get("choices")
+    if not isinstance(choices, list) or not choices:
+        raise FireworksError("response has no choices")
+    first = choices[0]
+    message = first.get("message") if isinstance(first, dict) else None
+    if not isinstance(message, dict):
+        raise FireworksError("response choice has no message")
+
+    content = message.get("content")
+    if not isinstance(content, str):
+        content = None
+
+    tool_calls: list[dict[str, Any]] = []
+    raw_calls = message.get("tool_calls")
+    if isinstance(raw_calls, list):
+        for raw_call in raw_calls:
+            if not isinstance(raw_call, dict):
+                continue
+            function = raw_call.get("function")
+            if not isinstance(function, dict):
+                continue
+            name = function.get("name")
+            if not isinstance(name, str) or not name:
+                continue
+            arguments = function.get("arguments")
+            if not isinstance(arguments, str):
+                arguments = json.dumps(arguments or {}, ensure_ascii=False)
+            tool_calls.append(
+                {
+                    "id": raw_call.get("id") if isinstance(raw_call.get("id"), str) else "",
+                    "type": "function",
+                    "function": {"name": name, "arguments": arguments},
+                }
+            )
+
+    usage = payload.get("usage") if isinstance(payload.get("usage"), dict) else {}
+    model = payload.get("model") if isinstance(payload.get("model"), str) else None
+    return ChatResponse(content=content, tool_calls=tool_calls, model=model, usage=usage, raw=payload)
+
+
+class FireworksClient:
+    """Calls ``/chat/completions`` with an OpenAI-style body."""
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        base_url: str | None = None,
+        model: str | None = None,
+        timeout: float = 90.0,
+    ) -> None:
+        self.api_key = api_key if api_key is not None else os.environ.get(API_KEY_ENV, "")
+        self.base_url = (base_url or os.environ.get(BASE_URL_ENV) or DEFAULT_BASE_URL).rstrip("/")
+        self.model = model or os.environ.get(MODEL_ENV) or DEFAULT_MODEL
+        self.timeout = timeout
+
+    def chat(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        *,
+        temperature: float = 0.0,
+        max_tokens: int = 1500,
+        model: str | None = None,
+    ) -> ChatResponse:
+        if not self.api_key:
+            raise FireworksError(f"{API_KEY_ENV} is not set")
+        body: dict[str, Any] = {
+            "model": model or self.model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+        if tools:
+            body["tools"] = tools
+            body["tool_choice"] = "auto"
+        request = urllib.request.Request(
+            f"{self.base_url}/chat/completions",
+            data=json.dumps(body).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.api_key}",
+                "User-Agent": "outrider-scout",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                raw = response.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")[:500]
+            except Exception:  # pragma: no cover - best effort only
+                pass
+            raise FireworksError(scrub(f"HTTP {exc.code} from Fireworks: {detail}", self.api_key)) from None
+        except urllib.error.URLError as exc:
+            raise FireworksError(f"could not reach Fireworks: {scrub(str(exc.reason), self.api_key)}") from None
+        except TimeoutError:
+            raise FireworksError(f"Fireworks request timed out after {self.timeout:.0f}s") from None
+
+        try:
+            payload = json.loads(raw)
+        except json.JSONDecodeError:
+            raise FireworksError("Fireworks returned a non-JSON response") from None
+        if not isinstance(payload, dict):
+            raise FireworksError("Fireworks returned an unexpected response shape")
+        return parse_chat_response(payload)
