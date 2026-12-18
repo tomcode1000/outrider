@@ -305,7 +305,12 @@ def normalize_path(value: str | Path) -> str:
     if match:
         text = f"{match.group(1)}:/{match.group(2)}"
     text = text.replace("\\", "/")
-    return os.path.normcase(os.path.normpath(text))
+    normalized = os.path.normcase(os.path.normpath(text))
+    # Fold the drive letter on every platform: a Windows transcript read on
+    # Linux still has to match "C:/repo" against "c:/repo".
+    if len(normalized) >= 2 and normalized[1] == ":" and normalized[0].isalpha():
+        normalized = normalized[0].lower() + normalized[1:]
+    return normalized
 
 
 def is_within(path: str | Path, root: str | Path) -> bool:

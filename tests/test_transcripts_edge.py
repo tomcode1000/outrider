@@ -1,6 +1,7 @@
 """Edge-case tests for the transcript parser: odd records, odd content, odd files."""
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -402,6 +403,16 @@ def test_normalize_path_single_quotes():
 
 def test_normalize_path_git_bash_uppercase_drive():
     assert normalize_path("/C/Users/me/repo") == normalize_path("c:/Users/me/repo")
+
+
+def test_normalize_path_drive_letter_folds_on_every_platform():
+    assert normalize_path("/C/Users/me/repo") == normalize_path("C:\\Users\\me\\repo")
+    assert normalize_path("D:/repo") == normalize_path("d:/repo")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows paths are case-insensitive")
+def test_normalize_path_posix_case_is_preserved():
+    assert normalize_path("/Work/Demo") != normalize_path("/work/demo")
 
 
 def test_is_within_git_bash_spelling():
