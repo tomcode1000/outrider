@@ -53,3 +53,45 @@ def test_main_writes_json(tmp_path):
 
 def test_main_rejects_wrong_arguments():
     assert _load().main([]) == 2
+    assert _load().main(["only-one"]) == 2
+
+
+def test_summarise_sums_multiple_suites(tmp_path):
+    xml = tmp_path / "report.xml"
+    xml.write_text(
+        '<?xml version="1.0"?><testsuites>'
+        '<testsuite tests="4" failures="0" errors="0" skipped="0"/>'
+        '<testsuite tests="6" failures="1" errors="0" skipped="2"/>'
+        "</testsuites>",
+        encoding="utf-8",
+    )
+    summary = _load().summarise(xml)
+    assert summary["message"] == "7 passed, 1 failed"
+    assert summary["color"] == "red"
+
+
+def test_summarise_errors_count_as_failed(tmp_path):
+    xml = tmp_path / "report.xml"
+    xml.write_text('<testsuite tests="2" failures="0" errors="2" skipped="0"/>', encoding="utf-8")
+    summary = _load().summarise(xml)
+    assert summary["message"] == "0 passed, 2 failed"
+    assert summary["color"] == "red"
+
+
+def test_summarise_all_skipped_is_green_with_zero_passed(tmp_path):
+    xml = tmp_path / "report.xml"
+    xml.write_text('<testsuite tests="3" failures="0" errors="0" skipped="3"/>', encoding="utf-8")
+    summary = _load().summarise(xml)
+    assert summary["message"] == "0 passed"
+    assert summary["color"] == "brightgreen"
+
+
+def test_main_output_is_shields_endpoint_schema(tmp_path):
+    xml = tmp_path / "report.xml"
+    xml.write_text('<testsuite tests="1" failures="0" errors="0" skipped="0"/>', encoding="utf-8")
+    out = tmp_path / "summary.json"
+    _load().main([str(xml), str(out)])
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert set(data) == {"schemaVersion", "label", "message", "color"}
+    assert data["schemaVersion"] == 1
+    assert out.read_text(encoding="utf-8").endswith("\n")
