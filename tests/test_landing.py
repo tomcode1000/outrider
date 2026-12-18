@@ -337,3 +337,17 @@ def test_make_demo_main_refuses_empty_output(tmp_path, monkeypatch):
     code = make_demo.main(["--projects-dir", str(projects), "--repo", "c:/work/demo", "--out-dir", str(tmp_path)])
     assert code == 1
     assert not (tmp_path / "demo").exists()
+
+
+def test_update_hero_rewrites_stats_and_donut():
+    make_demo = _load_make_demo()
+    html = (
+        '<b data-stat="files">1</b><b data-stat="hard">1</b><b data-stat="medium">1</b>'
+        '<span style="background: conic-gradient(#000 0deg 360deg)"></span>'
+        '<em data-pct="hard">1%</em><em data-pct="medium">1%</em><em data-pct="easy">1%</em>'
+    )
+    files = [{"level": "hard"}] + [{"level": "medium"}] * 3 + [{"level": "easy"}] * 6
+    out = make_demo.update_hero(html, {"files": files})
+    assert 'data-stat="files">10<' in out and 'data-stat="hard">1<' in out and 'data-stat="medium">3<' in out
+    assert 'data-pct="hard">10%<' in out and 'data-pct="medium">30%<' in out and 'data-pct="easy">60%<' in out
+    assert "conic-gradient(#d64545 0.0deg 36.0deg, #d99a2b 36.0deg 144.0deg, #2f9e6b 144.0deg 360.0deg)" in out

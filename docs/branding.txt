@@ -100,7 +100,7 @@ Secondary: anyone evaluating AI coding agents or building developer tools.
   pass rate 7/8 vs 7/8; mean steps 6.12 -> 5.12 (-16%).
 - Eval, hard set with a weaker fixer (glm-flash-latest, same briefings):
   pass rate 6/8 (75%) -> 7/8 (88%); one task flipped from fail to pass.
-- 639 automated tests; CI on Linux + Windows, Python 3.11 and 3.12.
+- 640 automated tests; CI on Linux + Windows, Python 3.11 and 3.12.
 - Caveat to keep honest: small samples (8-10 tasks, one run per cell,
   seeded repos). Say "measured" or "in our eval", never "guaranteed".
 

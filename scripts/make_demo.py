@@ -55,6 +55,29 @@ def build_demo(repo: Path, projects_dir: Path, tracked: set[str], generated_at: 
     return data
 
 
+LEVEL_COLOURS_HEX = {"hard": "#d64545", "medium": "#d99a2b", "easy": "#2f9e6b"}
+
+
+def update_hero(index_html: str, data: dict) -> str:
+    """Rewrite the landing page's hero preview numbers and donut from the demo map data."""
+    import re
+
+    total = len(data["files"])
+    counts = {lvl: sum(f["level"] == lvl for f in data["files"]) for lvl in ("hard", "medium", "easy")}
+    out = re.sub(r'(data-stat="files">)\d+(<)', rf"\g<1>{total}\2", index_html)
+    for lvl in ("hard", "medium"):
+        out = re.sub(rf'(data-stat="{lvl}">)\d+(<)', rf"\g<1>{counts[lvl]}\2", out)
+    stops, start = [], 0.0
+    for lvl in ("hard", "medium", "easy"):
+        pct = round(counts[lvl] / total * 100) if total else 0
+        out = re.sub(rf'(data-pct="{lvl}">)\d+%(<)', rf"\g<1>{pct}%\2", out)
+        end = start + (counts[lvl] / total * 360 if total else 0)
+        if counts[lvl]:
+            stops.append(f"{LEVEL_COLOURS_HEX[lvl]} {round(start, 1)}deg {round(end, 1)}deg")
+        start = end
+    return re.sub(r"conic-gradient\([^)]*\)", "conic-gradient(" + ", ".join(stops) + ")", out, count=1)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("--projects-dir", default=str(DEFAULT_PROJECTS_DIR))
@@ -76,6 +99,9 @@ def main(argv: list[str] | None = None) -> int:
     (out / "assets").mkdir(parents=True, exist_ok=True)
     (out / "demo" / "map.html").write_text(render_html(data), encoding="utf-8")
     (out / "assets" / "treemap.svg").write_text(render_svg(data), encoding="utf-8")
+    index = out / "index.html"
+    if index.is_file():
+        index.write_text(update_hero(index.read_text(encoding="utf-8"), data), encoding="utf-8")
     levels = {lvl: sum(f["level"] == lvl for f in data["files"]) for lvl in ("hard", "medium", "easy")}
     print(f"demo map: {len(data['files'])} files, {data['sessions']} sessions, levels {levels}")
     return 0

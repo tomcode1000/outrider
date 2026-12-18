@@ -41,7 +41,7 @@ It is not a notes file - briefings are per-task and verified, because generic co
 | Before/after eval on 10 seeded tasks (`deepseek-v4p1-flash-1214-ultrafast`): baseline 10/10, briefing 10/10; mean steps 6.0 → 4.6, mean seconds 13.95 → 12.56 | [docs/runs/eval-2026-12-18.md](docs/runs/eval-2026-12-18.md) · [raw JSON](docs/runs/eval-2026-12-18.json) |
 | Harder eval (8 billing tasks, subtler and multi-file bugs, same model): baseline 7/8, briefing 7/8; mean steps 6.12 → 5.12, mean seconds 14.28 → 12.86 | [docs/runs/eval-hard-2026-12-18.md](docs/runs/eval-hard-2026-12-18.md) · [raw JSON](docs/runs/eval-hard-2026-12-18.json) |
 | Harder eval with a weaker fixer (`glm-flash-latest`) and the same ultra-fast briefings: baseline 6/8 (75%), briefing 7/8 (88%); the flipped task `running-balance-rounding` failed at 2.01 vs 2.02 without the briefing | [docs/runs/eval-hard-glm-flash-2026-12-18.md](docs/runs/eval-hard-glm-flash-2026-12-18.md) · [raw JSON](docs/runs/eval-hard-glm-flash-2026-12-18.json) |
-| 639 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
+| 640 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
 | Security scanning on every push | [CodeQL workflow](.github/workflows/codeql.yml) |
 
 Live demo and demo video: coming before submission (Dec 20).
@@ -99,7 +99,7 @@ python -m outrider brief "..." --model deepseek-v4p1-flash-1214-ultrafast --json
 python -m outrider brief "..." --save-run docs/runs              # also save the scrubbed request/response record
 python -m outrider eval --model deepseek-v4p1-flash-1214-ultrafast --out docs/runs/eval.json
 
-python -m pytest                           # 639 tests
+python -m pytest                           # 640 tests
 ```
 
 `python -m outrider ...` works everywhere Python is on PATH. If your Python's `Scripts` directory is on PATH (common on macOS/Linux and python.org installs on Windows), the short `outrider ...` form works too; on Microsoft Store Python for Windows it usually does not.
