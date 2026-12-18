@@ -1,0 +1,187 @@
+OUTRIDER — DESIGN BRIEF FOR FIGMA
+(for the product designer)
+Last updated: 2026-12-18
+
+FOR: product designer.
+WHAT: turn the existing working UI into a polished, consistent visual system,
+and prepare the public landing page, social assets and video thumbnail.
+
+PRODUCT IN ONE LINE:
+  Outrider shows where AI coding agents struggle in your codebase, and
+  sends an ultra-fast scout ahead of them there.
+
+EXISTING REFERENCES (source of truth for behaviour and copy):
+  - outrider/map.py       the actual local app page (HTML/CSS/JS template):
+                          treemap + detail panel + "Scout a task" panel
+  - docs/index.html       the static landing page (content already written)
+  - docs/branding.txt     positioning, voice, colours, proof numbers
+  - run "python -m outrider serve" in the repo to click the real app at
+    http://127.0.0.1:8765/
+
+====================================================================
+1. WHAT WE NEED FROM YOU (deliverables)
+====================================================================
+1. Local app screen "Map" (desktop 1440x900 + mobile 390x844): the main screen.
+2. Local app screen "Scout a task" in three states: idle, running
+   ("Scout is exploring the repo..."), result (verified claims vs dropped).
+3. Landing page (desktop 1440 + mobile 390), using the copy in docs/index.html.
+4. Brand assets: wordmark "Outrider", favicon (32x32), social preview
+   1280x640, video thumbnail 1280x720.
+5. Component sheet in Figma: colours, type, tiles, pills, bars, buttons,
+   inputs, claim list items, cards, stat tiles, legend.
+
+Exports: PNG at 2x for landing/social/thumbnail, SVG for wordmark/favicon.
+Keep a clean Figma file with named layers and auto-layout.
+
+====================================================================
+2. THE PRODUCT IN THE USER'S HEAD (so the design makes sense)
+====================================================================
+1. Developer has been coding with Claude Code (routed through Nexus).
+   Session logs already exist on their machine.
+2. They run "outrider serve" in their repo -> a browser tab opens on
+   127.0.0.1:8765.
+3. They see a heat map of files: red = agents struggled here, amber = medium,
+   green = easy. Tile size = how hot.
+4. They click a red file -> a side panel answers "why is this red?" with the
+   raw signals (edits, failed tests, revisits, model share) and a 0-100 score.
+5. Under the map there is a "Scout a task" box. They type a task (e.g.
+   "Add a test for the repo path fallback"). The scout explores, then the
+   page lists VERIFIED CLAIMS (green) next to DROPPED CLAIMS (red, with the
+   reason). That contrast is the product's signature moment.
+6. The same briefing is also delivered automatically inside Claude Code via a
+   hook / MCP tool. The page is for seeing and trying.
+
+Everything is local, fast, no accounts. The app is one page; keep it that way.
+
+====================================================================
+3. VISUAL SYSTEM (already shipped — refine, don't reinvent)
+====================================================================
+MOOD: dark, calm, technical, honest. Developer tool, not a consumer app.
+No purple AI gradients, no robots, no glowing brains, no stock photos.
+The treemap itself is the hero visual.
+
+COLOUR TOKENS
+  background   #0f1115   page background
+  panel        #171a21   cards, aside, scout panel, code blocks
+  line         #2a2f3a   1px borders, dividers, progress track
+  text         #e6e9ef   primary text
+  muted        #8b93a7   secondary text, labels
+  accent       #5b9dff   primary buttons, links, focus, progress fill
+  hard (red)   #d64545   hard files, dropped claims
+  medium       #d99a2b   medium files
+  easy (green) #2f9e6b   easy files, verified claims
+RULE: red/amber/green are ONLY for difficulty/verification. Never decorative.
+
+TYPE
+  UI: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif.
+      Base 14-16px, line-height 1.45-1.55.
+  Code/paths/commands: ui-monospace, SFMono-Regular, Menlo, Consolas,
+      monospace, ~13px. No webfonts (offline-friendly).
+  Headings: 18px (app header), 22px (landing section), clamp 30-48px (hero).
+
+SHAPE & SPACING
+  Radius 8-10px on cards/panels/buttons, 6px on inputs; flat with 1px "line"
+  borders; no drop shadows; spacing on a 4/8px grid; section padding 16-20px
+  in the app, 36-64px on the landing page.
+
+LOGO IDEA
+  Wordmark "Outrider" in the UI sans (weight 700, slight letter-spacing) plus
+  a simple mark: a 2x2 or 3x2 treemap of tiles with one red tile ahead of the
+  others, or a forward path/chevron. Must read at 16px favicon.
+
+====================================================================
+4. SCREEN SPECS
+====================================================================
+A. LOCAL APP — MAP (/)
+
+  +-------------------------------------------------------------+
+  | Outrider map    repo . 53 files . 2 sessions . 120 messages |  header,
+  +---------------------------------------------+---------------+  1px bottom
+  |                                             |  calc.py      |  border
+  |  TREEMAP (16:10; tiles sized by score,      |  app/calc.py  |
+  |  coloured hard/medium/easy; filename +      |  [medium . 40]|
+  |  score on each tile)                        |  ######## 40% |  detail panel
+  |                                             |  Edits 13 (3) |  (340px),
+  |                                             |  Tool calls   |  appears
+  |                                             |  Test failures|  on click
+  |                                             |  Sessions     |
+  |                                             |  Strong share |
+  +---------------------------------------------+---------------+
+  | hard  medium  easy                                          |  legend
+  +-------------------------------------------------------------+
+  | Scout a task                                                |
+  | An ultra-fast model explores ...                            |
+  | [ textarea: e.g. Fix the rounding bug ... ]   [ Brief me ]  |
+  | status line                                                 |
+  | Scout model: ... | steps: 5 | claims: 8 submitted, 8 verified |
+  | VERIFIED CLAIMS             DROPPED (did not verify)        |
+  | - app/calc.py:2 - return...  - [fact] line 9 does not match |
+  | > Raw briefing (collapsible)                                |
+  +-------------------------------------------------------------+
+
+  TREEMAP TILE STATES: default, hover, focus (2px white inset outline),
+    selected (persistent outline). Text: filename (600), score below
+    (12px, 85% opacity). Hide text when the tile is too small; tooltip has
+    the full path.
+  DETAIL PANEL: filename as h2, path in muted, level pill + score, thin
+    score bar, then the signal table (label left, value right, tabular
+    numerals). Empty state: "Click a file to see why it is hot."
+  SCOUT PANEL: textarea + primary button; button disabled + "Scout is
+    exploring the repo..." while running (typical 10-30s); result shows meta
+    line, two lists (verified first, dropped second, dropped item = reason
+    text), collapsible raw markdown. Error state: red inline message
+    ("Scout failed: ...") — never an alert.
+  EMPTY STATE (no transcripts for this repo): friendly panel "No sessions
+    recorded for this repo yet — run Claude Code here first, then reload."
+    (to be added; design it).
+  NARROW SCREENS: stack — treemap on top, detail below, scout at bottom.
+  HEADER: "Outrider map" + muted meta (repo . files . sessions . messages).
+    Optionally a small "local . 127.0.0.1" chip to signal privacy.
+
+B. LANDING PAGE (docs/index.html)
+  Sections already written: header with nav -> hero (H1 + lead + 3 buttons)
+  -> "What happens, in order" (3 step cards) -> "What we measured" (4 stat
+  tiles) -> "Run it locally" (code block) -> "Documents for builders and
+  judges" (link grid) -> footer. Polish visual hierarchy and spacing, and
+  make sure the treemap or a treemap-like graphic appears above the fold or
+  right after the hero — it is the product. Keep it static (no scripts, no
+  external fonts/images).
+
+C. SOCIAL / VIDEO ASSETS
+  SOCIAL PREVIEW 1280x640: dark background, wordmark, one-line pitch
+    ("See where your agents struggle. Send a scout ahead."), a small treemap
+    cluster with one red tile, muted footer "Built with Fireworks Nexus".
+  VIDEO THUMBNAIL 1280x720: same system, big title "Outrider", subtitle
+    "Checked briefings before your agent starts".
+
+====================================================================
+5. CONTENT RULES
+====================================================================
+- Copy comes from docs/index.html and docs/branding.txt; keep numbers exact
+  (9/9 verified, -23% / -16% steps, 6/8 -> 7/8, 609 tests).
+- Always show the VERIFIED vs DROPPED contrast with reasons — it is the
+  trust story.
+- Do not add login, pricing, testimonials, or "trusted by" logos — the
+  product has none of those.
+- Never describe the map as judging Nexus; it shows where tasks were hard in
+  the codebase.
+- Accessibility: text contrast at least 4.5:1 on panels; tiles use white text
+  on red/amber/green — check contrast and darken text or add a subtle dark
+  scrim if needed; visible focus rings; buttons are real buttons; the
+  treemap has an aria-label.
+
+====================================================================
+6. WHAT NOT TO CHANGE WITHOUT ASKING
+====================================================================
+- The colour meaning (red/amber/green = hard/medium/easy), the local-only
+  nature (no accounts, no cloud, no external requests), and the single-page
+  app structure.
+- Any copy that states a number or a claim: it must match README.md /
+  docs/runs/.
+
+====================================================================
+7. HANDY COMMANDS
+====================================================================
+  python -m outrider serve            live app at http://127.0.0.1:8765/
+                                      (needs transcripts for the repo)
+  python -m outrider map --no-open    static .outrider/map.html snapshot
