@@ -513,6 +513,41 @@ def test_scout_stops_when_model_answers_without_tools(repo):
     assert brief.steps == 1
 
 
+def test_scout_forces_submit_brief_on_the_final_step(repo):
+    responses = [
+        ChatResponse(content=None, model="m", tool_calls=[tc(f"c{i}", "grep", {"pattern": "def"})]) for i in range(3)
+    ]
+    client = FakeClient(responses)
+    brief = scout_brief("task", str(repo), client, max_steps=3, runner=failing_runner)
+    forced = {"type": "function", "function": {"name": "submit_brief"}}
+    assert [call["tool_choice"] for call in client.calls] == ["auto", "auto", forced]
+    assert brief.error == "scout did not submit a brief"
+
+
+def test_scout_forced_final_step_submission_is_verified(repo):
+    client = FakeClient(
+        [
+            ChatResponse(content=None, model="m", tool_calls=[tc("c1", "grep", {"pattern": "def"})]),
+            ChatResponse(
+                content=None,
+                model="m",
+                tool_calls=[tc("c2", "submit_brief", {"claims": [{"kind": "symbol", "path": "app/calc.py", "name": "add"}]})],
+            ),
+        ]
+    )
+    brief = scout_brief("task", str(repo), client, max_steps=2, runner=failing_runner)
+    assert brief.error is None
+    assert [c.verified for c in brief.claims] == [True]
+
+
+def test_scout_prompt_states_the_round_budget(repo):
+    client = FakeClient([ChatResponse(content=None, model="m", tool_calls=[tc("c1", "submit_brief", {"claims": []})])])
+    scout_brief("task", str(repo), client, max_steps=4, runner=failing_runner)
+    first_user = client.calls[0]["messages"][1]["content"]
+    assert "at most 4 rounds" in first_user
+    assert "submit_brief" in first_user
+
+
 def test_scout_stops_at_max_steps(repo):
     responses = [
         ChatResponse(content=None, model="fast-1", tool_calls=[tc(f"c{i}", "grep", {"pattern": "def"})]) for i in range(5)
@@ -605,9 +640,9 @@ def test_render_brief_lists_verified_and_dropped(repo):
     assert "Scout model: fast-1" in text
     assert "2 submitted, 1 verified, 1 dropped" in text
     assert "Hot files (from your transcripts):" in text
-    assert "- app/calc.py — easy" in text
+    assert "- app/calc.py - easy" in text
     assert "## Checked facts (verified mechanically)" in text
-    assert "- `app/calc.py:2` — `return a + b` — key line" in text
+    assert "- `app/calc.py:2` - `return a + b` - key line" in text
     assert "## Dropped (did not verify)" in text
     assert "does not match" in text
 
@@ -635,7 +670,7 @@ def test_brief_to_dict_is_json_serialisable():
 
 
 def test_claim_summary_variants():
-    assert Claim(kind="fact", path="a.py", line=3, quote="x").summary() == "`a.py:3` — `x`"
-    assert Claim(kind="symbol", path="a.py", name="f", note="n").summary() == "`f` in `a.py` — n"
+    assert Claim(kind="fact", path="a.py", line=3, quote="x").summary() == "`a.py:3` - `x`"
+    assert Claim(kind="symbol", path="a.py", name="f", note="n").summary() == "`f` in `a.py` - n"
     assert Claim(kind="repro", command="pytest").summary() == "`pytest` fails"
     assert Claim(kind="weird", reason="unknown claim kind").summary() == "weird: unknown claim kind"

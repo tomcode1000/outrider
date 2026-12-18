@@ -44,7 +44,7 @@ SYMBOL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$")
 
 SYSTEM_PROMPT = """You are Outrider's scout. You explore a codebase before a coding agent starts a task, and hand it a short, checked briefing.
 
-Use the tools to look at real files and search the code. Do not guess. When ready, call submit_brief with a small list of claims (at most 10). Every claim is checked mechanically and unverified claims are dropped:
+Use the tools to look at real files and search the code. Do not guess. Be economical: a few targeted reads and greps are enough (aim for 3-4 rounds), then call submit_brief with a small list of claims (at most 10). The last round is forced to be submit_brief, so submit what you have checked rather than running out of rounds. Every claim is checked mechanically and unverified claims are dropped:
 - {"kind": "fact", "path": "relative/path.py", "line": 12, "quote": "exact text of line 12", "note": "why it matters"}
 - {"kind": "symbol", "path": "relative/path.py", "name": "function_or_class_name", "note": "why it matters"}
 - {"kind": "repro", "command": "pytest tests/test_x.py::test_y -q", "note": "what fails and why"}
@@ -100,7 +100,7 @@ class Claim:
     def summary(self) -> str:
         """One-line description used in the briefing."""
         if self.kind == "fact":
-            text = f"`{self.path}:{self.line}` — `{self.quote}`"
+            text = f"`{self.path}:{self.line}` - `{self.quote}`"
         elif self.kind == "symbol":
             text = f"`{self.name}` in `{self.path}`"
         elif self.kind == "repro":
@@ -108,7 +108,7 @@ class Claim:
         else:
             text = f"{self.kind}: {self.reason}"
         if self.note:
-            text += f" — {self.note}"
+            text += f" - {self.note}"
         return text
 
 
@@ -420,7 +420,7 @@ SCOUT_TOOLS: list[dict[str, Any]] = [
 ]
 
 
-def _user_prompt(task: str, hot_files: list[dict[str, Any]]) -> str:
+def _user_prompt(task: str, hot_files: list[dict[str, Any]], max_steps: int = 10) -> str:
     parts = [f"Task the coding agent is about to start:\n{task.strip()}"]
     if hot_files:
         lines = []
@@ -433,7 +433,10 @@ def _user_prompt(task: str, hot_files: list[dict[str, Any]]) -> str:
             "Files where coding agents have struggled in this repo, from earlier sessions. "
             "Look at these first if they are relevant to the task:\n" + "\n".join(lines)
         )
-    parts.append("Explore with the tools, then call submit_brief with your checked claims.")
+    parts.append(
+        f"You have at most {max_steps} rounds. Explore briefly, then call submit_brief with your checked claims; "
+        f"the final round is forced to submit_brief."
+    )
     return "\n\n".join(parts)
 
 
@@ -455,7 +458,7 @@ def scout_brief(
     client: Any,
     *,
     hot_files: Iterable[FileSignals] | None = None,
-    max_steps: int = 6,
+    max_steps: int = 10,
     runner: Runner = run_command,
 ) -> Brief:
     """Run the scout loop for ``task`` and return the checked briefing."""
@@ -475,12 +478,14 @@ def scout_brief(
 
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": _user_prompt(task, hot)},
+        {"role": "user", "content": _user_prompt(task, hot, max_steps)},
     ]
     submitted: list[dict[str, Any]] | None = None
 
+    force_submit = {"type": "function", "function": {"name": "submit_brief"}}
     for step in range(1, max_steps + 1):
-        response = client.chat(messages, tools=SCOUT_TOOLS)
+        tool_choice: Any = force_submit if step == max_steps else "auto"
+        response = client.chat(messages, tools=SCOUT_TOOLS, tool_choice=tool_choice)
         brief.steps = step
         brief.model = response.model or brief.model
         assistant_message: dict[str, Any] = {"role": "assistant", "content": response.content or ""}
@@ -528,9 +533,9 @@ def scout_brief(
 def render_brief(brief: Brief) -> str:
     """Render the checked briefing as markdown for a coding agent to read."""
     lines: list[str] = [f"# Outrider briefing: {brief.task.strip()}", ""]
-    meta = f"Scout model: {brief.model or 'unknown'} · steps: {brief.steps}"
+    meta = f"Scout model: {brief.model or 'unknown'} | steps: {brief.steps}"
     if brief.claims:
-        meta += f" · claims: {len(brief.claims)} submitted, {len(brief.verified)} verified, {len(brief.dropped)} dropped"
+        meta += f" | claims: {len(brief.claims)} submitted, {len(brief.verified)} verified, {len(brief.dropped)} dropped"
     lines.append(meta)
     if brief.error:
         lines.append(f"Note: {brief.error}")
@@ -538,7 +543,7 @@ def render_brief(brief: Brief) -> str:
         lines.append("")
         lines.append("Hot files (from your transcripts):")
         for item in brief.hot_files:
-            lines.append(f"- {item['path']} — {item['level']} ({item['score']})")
+            lines.append(f"- {item['path']} - {item['level']} ({item['score']})")
     lines.append("")
     if brief.verified:
         lines.append("## Checked facts (verified mechanically)")

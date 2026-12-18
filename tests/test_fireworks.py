@@ -295,6 +295,22 @@ def test_chat_per_call_model_override(monkeypatch):
     assert captured["body"]["model"] == "override"
 
 
+def test_chat_custom_tool_choice_is_sent(monkeypatch):
+    captured = _capture(monkeypatch, json.dumps(payload()).encode("utf-8"))
+    forced = {"type": "function", "function": {"name": "submit_brief"}}
+    tools = [{"type": "function", "function": {"name": "submit_brief", "parameters": {}}}]
+    FireworksClient(api_key="k").chat([], tools=tools, tool_choice=forced)
+    assert captured["body"]["tool_choice"] == forced
+
+
+def test_chat_tool_choice_none_is_omitted(monkeypatch):
+    captured = _capture(monkeypatch, json.dumps(payload()).encode("utf-8"))
+    tools = [{"type": "function", "function": {"name": "t", "parameters": {}}}]
+    FireworksClient(api_key="k").chat([], tools=tools, tool_choice=None)
+    assert "tool_choice" not in captured["body"]
+    assert captured["body"]["tools"] == tools
+
+
 def test_chat_http_error_is_reported_and_scrubbed(monkeypatch):
     secret = "fw-SECRET-123"
 
@@ -346,3 +362,29 @@ def test_chat_payload_without_choices(monkeypatch):
     _capture(monkeypatch, b'{"error": {"message": "model not found"}}')
     with pytest.raises(FireworksError, match="no choices"):
         FireworksClient(api_key="k").chat([])
+
+
+# --- history recording -------------------------------------------------------
+
+
+def test_chat_records_request_and_response_history(monkeypatch):
+    _capture(monkeypatch, json.dumps(payload("done")).encode("utf-8"))
+    client = FireworksClient(api_key="fw-secret-key")
+    client.chat([{"role": "user", "content": "hi"}], max_tokens=5)
+    assert len(client.history) == 1
+    entry = client.history[0]
+    assert entry["request"]["model"] == "auto"
+    assert entry["request"]["max_tokens"] == 5
+    assert entry["response"]["choices"][0]["message"]["content"] == "done"
+    assert "fw-secret-key" not in json.dumps(entry)
+
+
+def test_failed_call_is_not_added_to_history(monkeypatch):
+    def fake_urlopen(request, timeout=None):
+        raise urllib.error.URLError("down")
+
+    monkeypatch.setattr("outrider.fireworks.urllib.request.urlopen", fake_urlopen)
+    client = FireworksClient(api_key="k")
+    with pytest.raises(FireworksError):
+        client.chat([])
+    assert client.history == []

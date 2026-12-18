@@ -22,8 +22,9 @@ Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fi
 | The map page is self-contained: no external requests, strict Content-Security-Policy, embedded data cannot break out of its script tag | [tests/test_map.py](tests/test_map.py) |
 | Every scout claim is checked mechanically: quoted lines must match, symbols must exist in the file, repro commands must be test commands with no shell operators and must actually fail. Unverified claims are dropped | [tests/test_scout.py](tests/test_scout.py) · [outrider/scout.py](outrider/scout.py) |
 | The scout's Fireworks client: request shape, response parsing, HTTP/network/timeout errors, and the API key is scrubbed from every error message | [tests/test_fireworks.py](tests/test_fireworks.py) · [outrider/fireworks.py](outrider/fireworks.py) |
+| Live Fireworks run through Nexus Auto (`model: auto` → `deepseek-v4p1-flash-1214-ultrafast`): 6 steps, 9 claims submitted, 9 verified, 0 dropped, key absent from the saved record | [docs/runs/2026-12-18T124539Z-brief.json](docs/runs/2026-12-18T124539Z-brief.json) |
 | MCP tool `outrider_brief` (stdio JSON-RPC) and the Claude Code `UserPromptSubmit` hook, which never blocks a prompt | [tests/test_mcp_hook.py](tests/test_mcp_hook.py) · [outrider/mcp_server.py](outrider/mcp_server.py) · [outrider/hook.py](outrider/hook.py) |
-| 494 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
+| 503 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
 | Security scanning on every push | [CodeQL workflow](.github/workflows/codeql.yml) |
 
 Live demo and demo video: coming before submission (Dec 20).
@@ -39,7 +40,7 @@ What is built right now:
 - **Agent integrations**: MCP server (`outrider mcp`) exposing `outrider_brief`, and a Claude Code `UserPromptSubmit` hook (`outrider hook`) that scouts only when the prompt names a hot file.
 - **CI**: pytest on Ubuntu + Windows (Python 3.11, 3.12), test-summary badge data, CodeQL.
 
-In CI the scout runs against a scripted fake model; a saved live Fireworks run will be added under `docs/runs/` once recorded.
+In CI the scout runs against a scripted fake model. A live run against Fireworks is saved in [docs/runs/2026-12-18T124539Z-brief.json](docs/runs/2026-12-18T124539Z-brief.json): the brief, every verified claim, and the raw request/response history (no auth headers).
 
 Next: the before/after eval (cheap model with vs without a briefing on a seeded repo).
 
@@ -52,6 +53,7 @@ outrider map --no-open  # write .outrider/map.html without opening a browser
 export FIREWORKS_API_KEY=...   # or put FIREWORKS_API_KEY=... in .env (gitignored)
 outrider brief "fix the rounding bug in app/calc.py"   # scout a task (model: auto by default)
 outrider brief "..." --model deepseek-v4p1-flash-1214-ultrafast --json
+outrider brief "..." --save-run docs/runs   # also save the scrubbed request/response record
 pytest                  # run the tests
 ```
 

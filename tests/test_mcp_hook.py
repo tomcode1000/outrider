@@ -277,8 +277,8 @@ def test_hook_writes_brief_when_prompt_names_hot_file(tmp_path):
     text = out.getvalue()
     assert "# Outrider briefing: fix the add bug in app/a.py" in text
     assert "Hot files (from your transcripts):" in text
-    assert "- app/a.py — medium (30.0)" in text
-    assert "- `app/a.py:2` — `return a + b` — the line" in text
+    assert "- app/a.py - medium (30.0)" in text
+    assert "- `app/a.py:2` - `return a + b` - the line" in text
     assert "1 verified" in text
     assert err.getvalue() == ""
     assert len(client.calls) == 1

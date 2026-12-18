@@ -169,7 +169,7 @@ def test_cmd_brief_renders_briefing(tmp_path, capsys):
     out = capsys.readouterr().out
     assert code == 0
     assert out.startswith("# Outrider briefing: fix a.py")
-    assert "- `a.py:1` — `x = 1`" in out
+    assert "- `a.py:1` - `x = 1`" in out
     assert "1 submitted, 1 verified, 0 dropped" in out
     assert len(client.calls) == 1
 
@@ -185,6 +185,36 @@ def test_cmd_brief_json_output(tmp_path, capsys):
     assert data["verified"] == 1
     assert data["claims"][0]["path"] == "a.py"
     assert data["model"] == "fast-1"
+
+
+def test_cmd_brief_save_run_writes_scrubbed_record(tmp_path, capsys):
+    from outrider.cli import cmd_brief
+
+    repo = _tiny_repo(tmp_path)
+    client = _ScriptedClient()
+    client.api_key = "fw-SECRET-XYZ"
+    client.history = [{"request": {"model": "auto"}, "response": {"note": "echo fw-SECRET-XYZ"}}]
+    outdir = tmp_path / "runs"
+    code = cmd_brief("fix a.py", repo=str(repo), projects_dir=str(tmp_path / "none"), client=client, save_run=str(outdir))
+    files = list(outdir.glob("*-brief.json"))
+    assert code == 0
+    assert len(files) == 1
+    text = files[0].read_text(encoding="utf-8")
+    assert "fw-SECRET-XYZ" not in text
+    data = json.loads(text)
+    assert data["task"] == "fix a.py"
+    assert data["brief"]["verified"] == 1
+    assert data["api_calls"] == [{"request": {"model": "auto"}, "response": {"note": "echo [redacted]"}}]
+    assert "saved run:" in capsys.readouterr().err
+
+
+def test_cmd_brief_without_save_run_writes_nothing(tmp_path, capsys):
+    from outrider.cli import cmd_brief
+
+    repo = _tiny_repo(tmp_path)
+    before = set(tmp_path.rglob("*"))
+    cmd_brief("fix a.py", repo=str(repo), projects_dir=str(tmp_path / "none"), client=_ScriptedClient())
+    assert set(tmp_path.rglob("*")) == before
 
 
 def test_cmd_brief_fireworks_error_exits_1(tmp_path, capsys):
@@ -231,7 +261,7 @@ def test_cmd_brief_passes_hot_files_to_scout(tmp_path, capsys):
     out = capsys.readouterr().out
     assert code == 0
     assert "Hot files (from your transcripts):" in out
-    assert "- a.py — medium" in out
+    assert "- a.py - medium" in out
 
 
 def test_version_flag(capsys):

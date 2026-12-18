@@ -7,6 +7,7 @@ import json
 import sys
 import webbrowser
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -55,8 +56,14 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Claude Code projects directory (default: ~/.claude/projects)",
     )
     brief_cmd.add_argument("--model", default=None, help="Fireworks model id (default: OUTRIDER_MODEL or 'auto')")
-    brief_cmd.add_argument("--max-steps", type=int, default=6, help="Maximum scout tool-use rounds (default: 6)")
+    brief_cmd.add_argument("--max-steps", type=int, default=10, help="Maximum scout tool-use rounds (default: 10)")
     brief_cmd.add_argument("--json", action="store_true", dest="as_json", help="Print the brief as JSON")
+    brief_cmd.add_argument(
+        "--save-run",
+        default=None,
+        metavar="DIR",
+        help="Save the brief and the raw Fireworks request/response history (key scrubbed) as JSON in DIR",
+    )
 
     sub.add_parser("mcp", help="Run the Outrider MCP server (stdio) exposing outrider_brief")
     sub.add_parser("hook", help="Claude Code UserPromptSubmit hook: scout ahead when a prompt names a hot file")
@@ -157,9 +164,10 @@ def cmd_brief(
     repo: str = ".",
     projects_dir: str = str(DEFAULT_PROJECTS_DIR),
     model: str | None = None,
-    max_steps: int = 6,
+    max_steps: int = 10,
     as_json: bool = False,
     client: Any = None,
+    save_run: str | None = None,
 ) -> int:
     from .fireworks import FireworksClient, FireworksError
     from .scout import scout_brief
@@ -176,11 +184,34 @@ def cmd_brief(
     except FireworksError as exc:
         print(f"outrider brief: {exc}", file=sys.stderr)
         return 1
+    if save_run:
+        path = save_run_record(brief, getattr(client, "history", []), getattr(client, "api_key", None), save_run)
+        print(f"saved run: {path}", file=sys.stderr)
     if as_json:
         print(json.dumps(brief.to_dict(), indent=2, ensure_ascii=False))
     else:
         sys.stdout.write(brief.render())
     return 0
+
+
+def save_run_record(brief: Any, history: list[dict[str, Any]], api_key: str | None, directory: str) -> Path:
+    """Write a dated, scrubbed JSON record of one scout run."""
+    from .fireworks import scrub
+
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
+    record = {
+        "generated_at": stamp,
+        "task": brief.task,
+        "repo": brief.repo,
+        "brief": brief.to_dict(),
+        "api_calls": history,
+    }
+    text = scrub(json.dumps(record, indent=2, ensure_ascii=False), api_key)
+    out_dir = Path(directory)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{stamp}-brief.json"
+    path.write_text(text + "\n", encoding="utf-8")
+    return path
 
 
 def cmd_mcp() -> int:
@@ -207,6 +238,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             model=args.model,
             max_steps=args.max_steps,
             as_json=args.as_json,
+            save_run=args.save_run,
         )
     if args.command == "mcp":
         return cmd_mcp()

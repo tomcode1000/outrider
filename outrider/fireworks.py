@@ -132,6 +132,8 @@ class FireworksClient:
         ).rstrip("/")
         self.model = model or os.environ.get(MODEL_ENV) or file_env.get(MODEL_ENV) or DEFAULT_MODEL
         self.timeout = timeout
+        #: Every request body (no auth header) and raw response payload, in order.
+        self.history: list[dict[str, Any]] = []
 
     def chat(
         self,
@@ -141,6 +143,7 @@ class FireworksClient:
         temperature: float = 0.0,
         max_tokens: int = 1500,
         model: str | None = None,
+        tool_choice: str | dict[str, Any] | None = "auto",
     ) -> ChatResponse:
         if not self.api_key:
             raise FireworksError(f"{API_KEY_ENV} is not set")
@@ -152,7 +155,8 @@ class FireworksClient:
         }
         if tools:
             body["tools"] = tools
-            body["tool_choice"] = "auto"
+            if tool_choice is not None:
+                body["tool_choice"] = tool_choice
         request = urllib.request.Request(
             f"{self.base_url}/chat/completions",
             data=json.dumps(body).encode("utf-8"),
@@ -184,4 +188,5 @@ class FireworksClient:
             raise FireworksError("Fireworks returned a non-JSON response") from None
         if not isinstance(payload, dict):
             raise FireworksError("Fireworks returned an unexpected response shape")
+        self.history.append({"request": body, "response": payload})
         return parse_chat_response(payload)
