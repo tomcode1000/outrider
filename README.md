@@ -9,6 +9,17 @@
 
 Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fireworks.ai/) (Indie track). Every line of this project was written in a Claude Code session routed through Fireworks Nexus.
 
+## The problem it solves
+
+Coding agents do not fail evenly. Some files they breeze through; others they edit, fail the tests on, and come back to across sessions. Developers only see one session at a time, so they cannot see where the landmines are, and every new task starts blind. Cheaper, faster models need the most help in exactly those places.
+
+Outrider does two things about it:
+
+1. **Shows where** - `outrider map` reads the Claude Code session logs already on the machine (tool calls, errors, and the model Nexus routed each turn) and scores every file by how much agents struggled there.
+2. **Scouts ahead** - before a task in a hot area, an ultra-fast open model explores the repo and writes a short briefing in which every claim is checked mechanically (quoted lines match, symbols exist, failing test commands really fail); unverified claims are dropped. It reaches the agent through the CLI, the `outrider_brief` MCP tool, the Claude Code hook, or the local web page.
+
+It is not a notes file - briefings are per-task and verified, because generic context files are shown not to improve success. It is not a router - Outrider reads the trail Nexus leaves and calls Fireworks with `model: auto`.
+
 ## For judges
 
 | Claim | Evidence |
