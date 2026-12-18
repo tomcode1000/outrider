@@ -26,7 +26,7 @@ EXISTING REFERENCES (source of truth for behaviour and copy):
    ("Scout is exploring the repo..."), result (verified claims vs dropped).
 3. Landing page (desktop 1440 + mobile 390), using the copy in docs/index.html.
 4. Brand assets: wordmark "Outrider", favicon (32x32), social preview
-   1280x641, video thumbnail 1280x720.
+   1280x642, video thumbnail 1280x720.
 5. Component sheet in Figma: colours, type, tiles, pills, bars, buttons,
    inputs, claim list items, cards, stat tiles, legend.
 
@@ -150,7 +150,7 @@ B. LANDING PAGE (docs/index.html)
   external fonts/images).
 
 C. SOCIAL / VIDEO ASSETS
-  SOCIAL PREVIEW 1280x641: dark background, wordmark, one-line pitch
+  SOCIAL PREVIEW 1280x642: dark background, wordmark, one-line pitch
     ("See where your agents struggle. Send a scout ahead."), a small treemap
     cluster with one red tile, muted footer "Built with Fireworks Nexus".
   VIDEO THUMBNAIL 1280x720: same system, big title "Outrider", subtitle
@@ -160,7 +160,7 @@ C. SOCIAL / VIDEO ASSETS
 5. CONTENT RULES
 ====================================================================
 - Copy comes from docs/index.html and docs/branding.txt; keep numbers exact
-  (9/9 verified, -23% / -16% steps, 6/8 -> 7/8, 641 tests).
+  (9/9 verified, -23% / -16% steps, 6/8 -> 7/8, 642 tests).
 - Always show the VERIFIED vs DROPPED contrast with reasons — it is the
   trust story.
 - Do not add login, pricing, testimonials, or "trusted by" logos — the

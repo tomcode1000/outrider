@@ -74,6 +74,16 @@ python -m pip install -e ".[dev]"</pre></li>
           <li><b>Open the browser</b><p>Visit <code>http://127.0.0.1:8765/</code>. The page opens automatically unless you pass <code>--no-open</code>.</p></li>
           <li><b>Add the key for the scout</b><pre>FIREWORKS_API_KEY=...   <span class="c"># in the environment, or in a .env file (gitignored)</span></pre></li>
         </ol>
+        <h3>What you'll see: your app vs the example map</h3>
+        <table>
+          <tr><th></th><th>Your local app (<code>python -m outrider serve</code>)</th><th>Example map on this website</th></tr>
+          <tr><td>Data</td><td>Your repository, from your own Claude Code sessions, read live on your machine</td><td>Outrider's own repository, a fixed snapshot of the sessions that built it</td></tr>
+          <tr><td>Design</td><td>The same screens: Repository Map, file detail, Scout a Task, Docs</td><td>The same screens</td></tr>
+          <tr><td>Status</td><td>"Local Mode" and a Refresh button</td><td>"Static snapshot" and a banner saying it is an example</td></tr>
+          <tr><td>Scout a Task</td><td>Works: type a task, get verified and dropped claims (needs <code>FIREWORKS_API_KEY</code>)</td><td>Shows how to run it locally; a website cannot run the scout</td></tr>
+          <tr><td>No sessions yet</td><td>Shows "No Sessions Yet" until you have used Claude Code in the project</td><td>Not applicable</td></tr>
+        </table>
+        <p>The website can never show your figures: it has no access to your machine or your logs. That is the local-first design.</p>
         <div class="info"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span><code>python -m outrider</code> works wherever Python is on PATH. The short <code>outrider</code> command works when your Python Scripts directory is on PATH too.</span></div>
       </section>
 
@@ -197,7 +207,7 @@ python -m outrider brief "..." --save-run docs/runs   <span class="c"># save the
           <tr><td>Hard, 8 tasks</td><td>deepseek-v4p1-flash-1214-ultrafast</td><td>7/8</td><td>7/8</td><td>6.12 → 5.12</td></tr>
           <tr><td>Hard, 8 tasks</td><td>glm-flash-latest (same briefings)</td><td>6/8</td><td>7/8</td><td>5.5 → 4.88</td></tr>
         </table>
-        <p>Small samples: one run per condition on seeded repositories. Reports: <a href="runs/eval-2026-12-18.md">easy</a> · <a href="runs/eval-hard-2026-12-18.md">hard</a> · <a href="runs/eval-hard-glm-flash-2026-12-18.md">weaker fixer</a> · <a href="runs/2026-12-18T124539Z-brief.json">live brief</a>. 641 automated tests run in CI on Linux and Windows, Python 3.11 and 3.12.</p>
+        <p>Small samples: one run per condition on seeded repositories. Reports: <a href="runs/eval-2026-12-18.md">easy</a> · <a href="runs/eval-hard-2026-12-18.md">hard</a> · <a href="runs/eval-hard-glm-flash-2026-12-18.md">weaker fixer</a> · <a href="runs/2026-12-18T124539Z-brief.json">live brief</a>. 642 automated tests run in CI on Linux and Windows, Python 3.11 and 3.12.</p>
       </section>
 
       <section id="privacy">

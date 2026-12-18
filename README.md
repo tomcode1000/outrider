@@ -41,7 +41,7 @@ It is not a notes file - briefings are per-task and verified, because generic co
 | Before/after eval on 10 seeded tasks (`deepseek-v4p1-flash-1214-ultrafast`): baseline 10/10, briefing 10/10; mean steps 6.0 → 4.6, mean seconds 13.95 → 12.56 | [docs/runs/eval-2026-12-18.md](docs/runs/eval-2026-12-18.md) · [raw JSON](docs/runs/eval-2026-12-18.json) |
 | Harder eval (8 billing tasks, subtler and multi-file bugs, same model): baseline 7/8, briefing 7/8; mean steps 6.12 → 5.12, mean seconds 14.28 → 12.86 | [docs/runs/eval-hard-2026-12-18.md](docs/runs/eval-hard-2026-12-18.md) · [raw JSON](docs/runs/eval-hard-2026-12-18.json) |
 | Harder eval with a weaker fixer (`glm-flash-latest`) and the same ultra-fast briefings: baseline 6/8 (75%), briefing 7/8 (88%); the flipped task `running-balance-rounding` failed at 2.01 vs 2.02 without the briefing | [docs/runs/eval-hard-glm-flash-2026-12-18.md](docs/runs/eval-hard-glm-flash-2026-12-18.md) · [raw JSON](docs/runs/eval-hard-glm-flash-2026-12-18.json) |
-| 641 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
+| 642 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
 | Security scanning on every push | [CodeQL workflow](.github/workflows/codeql.yml) |
 
 Live demo and demo video: coming before submission (Dec 20).
@@ -99,7 +99,7 @@ python -m outrider brief "..." --model deepseek-v4p1-flash-1214-ultrafast --json
 python -m outrider brief "..." --save-run docs/runs              # also save the scrubbed request/response record
 python -m outrider eval --model deepseek-v4p1-flash-1214-ultrafast --out docs/runs/eval.json
 
-python -m pytest                           # 641 tests
+python -m pytest                           # 642 tests
 ```
 
 `python -m outrider ...` works everywhere Python is on PATH. If your Python's `Scripts` directory is on PATH (common on macOS/Linux and python.org installs on Windows), the short `outrider ...` form works too; on Microsoft Store Python for Windows it usually does not.
@@ -110,14 +110,20 @@ Every command accepts `--help`. Useful options: `map`/`serve`/`brief` take `--re
 
 ### The UI
 
-`outrider serve` runs a local web server on `127.0.0.1:8765` (loopback only). It serves one page with two parts:
+`python -m outrider serve` runs a local web app on `127.0.0.1:8765` (loopback only). It has four screens:
 
-1. **Heat map** - a treemap of the repo, one tile per file that agents touched, sized and coloured by its difficulty score (red hard, amber medium, green easy). Click a tile for the signals behind the score: edits and re-edits, tool errors, failed test runs, messages touching it, sessions, fast vs strong model messages.
-2. **Scout a task** - a text box. Type a task and the page calls `POST /api/brief`: the ultra-fast scout explores the repo, every claim is verified mechanically, and the page lists the verified claims next to the dropped ones and why, plus the scout model, step count and raw briefing. (This panel is hidden in the static `.outrider/map.html` file, which has no server.)
+1. **Repository Map** - stat cards (total, hard and medium files, sessions), a treemap of every file agents touched, sized and coloured by difficulty (red hard, amber medium, green easy), a difficulty donut and a file search.
+2. **File detail** - click a tile: score out of 100, level, a plain-language "Why is this red/amber/green?" built from the file's signals, and the signals themselves (edits and re-edits, tool calls, tool errors, failed test runs, messages, sessions, strong-model share).
+3. **Scout a Task** - type a task; the ultra-fast scout explores the repo and the page lists Verified Claims next to Dropped Claims with the reason for each, plus the raw briefing. A failure shows the error, and nothing is passed to your agent.
+4. **Docs** - a quick reference for the CLI, MCP tool and hook.
+
+If the repository has no Claude Code sessions yet, the app shows "No Sessions Yet".
+
+**Your app vs the example map.** The website's "Explore the map" opens [docs/demo/map.html](docs/demo/map.html): the same screens, but a fixed snapshot of *Outrider's own* repository, labelled as an example, with the scout disabled. Your own figures only ever appear in the app on your machine; a website has no access to your logs. `scripts/make_demo.py` rebuilds the example (tracked files only) and the landing page preview numbers.
 
 Routes: `GET /` (page), `GET /api/map` (map JSON), `GET /api/health`, `POST /api/brief` (`{"task": "..."}`). Nothing is served from disk; POSTs must be `application/json` and are capped at 64 KiB.
 
-There is deliberately no hosted dashboard: all data is your local transcripts, the page is a local tool, and the scout's main surface is inside the developer's own agent (MCP tool + hook) rather than another tab to check.
+There is deliberately no hosted dashboard: all data is your local transcripts, and the scout's main surface is inside your agent (MCP tool + hook).
 
 ### Plug it into your agent
 

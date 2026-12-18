@@ -357,3 +357,12 @@ def test_demo_map_says_it_is_an_example():
     html = DEMO.read_text(encoding="utf-8")
     assert "Example map: this is Outrider's own repository." in html
     assert '$("example-banner").hidden = !data.note;' in html
+
+
+def test_docs_and_readme_explain_local_app_vs_example():
+    docs = (DOCS / "docs.html").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "your app vs the example map" in docs
+    assert "The website can never show your figures" in docs
+    assert "Your app vs the example map." in readme
+    assert "Your own figures only ever appear in the app on your machine" in readme
