@@ -527,7 +527,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
     $("reload").hidden = false;
     $("reload").addEventListener("click", function () { window.location.reload(); });
   }
-  $("meta").textContent = data.repo + " · " + data.files.length + " files · " + data.sessions + " sessions · " + data.messages + " messages" +
+  $("meta").textContent = data.repo + " · " + plural(data.files.length, "file", "files") + " · " + plural(data.sessions, "session", "sessions") + " · " + plural(data.messages, "message", "messages") +
     (data.note ? " · " + data.note : "");
 
   var counts = { hard: 0, medium: 0, easy: 0 };
