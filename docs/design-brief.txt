@@ -67,6 +67,8 @@ COLOUR TOKENS
   text         #e6e9ef   primary text
   muted        #8b93a7   secondary text, labels
   accent       #5b9dff   primary buttons, links, focus, progress fill
+  (light marketing pages use #2f6fe4 as the accent; see docs/branding.txt
+   section 10 — the landing page is light, the product UI stays dark)
   hard (red)   #d64545   hard files, dropped claims
   medium       #d99a2b   medium files
   easy (green) #2f9e6b   easy files, verified claims
@@ -158,7 +160,7 @@ C. SOCIAL / VIDEO ASSETS
 5. CONTENT RULES
 ====================================================================
 - Copy comes from docs/index.html and docs/branding.txt; keep numbers exact
-  (9/9 verified, -23% / -16% steps, 6/8 -> 7/8, 609 tests).
+  (9/9 verified, -23% / -16% steps, 6/8 -> 7/8, 627 tests).
 - Always show the VERIFIED vs DROPPED contrast with reasons — it is the
   trust story.
 - Do not add login, pricing, testimonials, or "trusted by" logos — the

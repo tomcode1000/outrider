@@ -129,6 +129,63 @@ def build_map(
     }
 
 
+LEVEL_COLOURS = {"hard": "#d64545", "medium": "#d99a2b", "easy": "#2f9e6b"}
+
+
+def render_svg(
+    data: dict,
+    width: int = 960,
+    height: int = 600,
+    *,
+    background: str = "#0f1115",
+    min_label_px: tuple[float, float] = (70.0, 30.0),
+) -> str:
+    """Draw the map's treemap as a standalone SVG (no scripts, no external refs)."""
+    from xml.sax.saxutils import escape
+
+    gap = 2.0
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img" aria-label="Outrider heat map of files by agent difficulty">',
+        f'<rect width="{width}" height="{height}" fill="{escape(background)}"/>',
+    ]
+    for file in data.get("files", []):
+        rect = file.get("rect") or {}
+        x = rect.get("x", 0.0) * width
+        y = rect.get("y", 0.0) * height
+        w = rect.get("w", 0.0) * width
+        h = rect.get("h", 0.0) * height
+        if w <= gap or h <= gap:
+            continue
+        colour = LEVEL_COLOURS.get(file.get("level"), LEVEL_COLOURS["easy"])
+        path = str(file.get("path", ""))
+        title = escape(f"{path} - {file.get('level')} ({file.get('score')})")
+        parts.append(
+            f'<g><title>{title}</title>'
+            f'<rect x="{x + gap / 2:.1f}" y="{y + gap / 2:.1f}" width="{w - gap:.1f}" height="{h - gap:.1f}" '
+            f'rx="3" fill="{colour}"/>'
+        )
+        if w >= min_label_px[0] and h >= min_label_px[1]:
+            name = path.rsplit("/", 1)[-1]
+            max_chars = max(int((w - 12) / 7.2), 3)
+            if len(name) > max_chars:
+                name = name[: max_chars - 1] + "\u2026"
+            parts.append(
+                f'<text x="{x + 8:.1f}" y="{y + 19:.1f}" fill="#ffffff" '
+                f'font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" '
+                f'font-size="13" font-weight="600">{escape(name)}</text>'
+            )
+            if h >= min_label_px[1] + 14:
+                parts.append(
+                    f'<text x="{x + 8:.1f}" y="{y + 35:.1f}" fill="#ffffff" fill-opacity="0.85" '
+                    f'font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" '
+                    f'font-size="12">{escape(str(file.get("score")))}</text>'
+                )
+        parts.append("</g>")
+    parts.append("</svg>")
+    return "\n".join(parts) + "\n"
+
+
 def _embed_json(data: dict) -> str:
     """JSON safe to place inside a <script> element."""
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
@@ -239,7 +296,8 @@ _TEMPLATE = """<!DOCTYPE html>
   var tree = document.getElementById("treemap");
   var detail = document.getElementById("detail");
   document.getElementById("meta").textContent =
-    data.repo + " · " + data.files.length + " files · " + data.sessions + " sessions · " + data.messages + " messages";
+    data.repo + " · " + data.files.length + " files · " + data.sessions + " sessions · " + data.messages + " messages" +
+    (data.note ? " · " + data.note : "");
 
   function el(tag, cls, text) {
     var node = document.createElement(tag);

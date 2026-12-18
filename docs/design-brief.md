@@ -51,6 +51,8 @@ Everything is local, fast, no accounts. The app is one page; keep it that way.
 | text | `#e6e9ef` | primary text |
 | muted | `#8b93a7` | secondary text, labels |
 | accent | `#5b9dff` | primary buttons, links, focus, progress fill |
+
+> Two modes: marketing pages (landing, social) are **light** with accent `#2f6fe4`; the product UI stays **dark**. No webfonts. Full decision in `docs/branding.txt` section 10.
 | hard | `#d64545` | red — hard files, dropped claims |
 | medium | `#d99a2b` | amber — medium files |
 | easy | `#2f9e6b` | green — easy files, verified claims |
@@ -119,7 +121,7 @@ Sections already written: sticky-lite header with nav → hero (H1 + lead + 3 bu
 
 ## 5. Content rules
 
-- Copy comes from `docs/index.html` and `docs/branding.txt`; keep numbers exact (9/9 verified, −23% / −16% steps, 6/8 → 7/8, 609 tests).
+- Copy comes from `docs/index.html` and `docs/branding.txt`; keep numbers exact (9/9 verified, −23% / −16% steps, 6/8 → 7/8, 627 tests).
 - Always show the **verified vs dropped** contrast with reasons — it is the trust story.
 - Do not add login, pricing, testimonials, or "trusted by" logos — the product has none of those.
 - Never describe the map as judging Nexus; it shows where tasks were hard in the codebase.
