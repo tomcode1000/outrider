@@ -1,3 +1,6 @@
+/* Fonts are bundled (SIL OFL 1.1, licences next to the files); nothing is fetched from outside. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/inter-latin.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 500 800; font-display: swap; src: url("fonts/manrope-latin.woff2") format("woff2"); }
 /* Outrider site styles: shared by the landing page and the docs. No external assets. */
 :root {
   --bg: #0b0d12; --bg-2: #0f1115; --side: #0c0e12; --panel: #171a21; --panel-2: #1d212a; --line: #2a2f3a;
@@ -217,3 +220,25 @@ details.faq p { margin: 10px 0 0; }
 @keyframes float { 0%, 100% { transform: perspective(1400px) rotateY(-14deg) rotateX(4deg) translateY(0); } 50% { transform: perspective(1400px) rotateY(-14deg) rotateX(4deg) translateY(-8px); } }
 @media (max-width: 960px) { .window { animation: none; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .window, .window .scan, .window .chip { animation: none; } .window .scan { display: none; } .window .chip { opacity: 1; } }
+
+/* brand typefaces: Manrope for display, Inter for body */
+h1, h2, h3, h4, .brand, .tag, .stat b, .count, .eyebrow, .btn { font-family: "Manrope", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+/* hero app preview */
+.window .mini-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.window .mini-head h3 { margin: 0; }
+.mini-stats { display: flex; gap: 6px; }
+.mini-stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; line-height: 1.2; }
+.mini-stats small { display: block; color: var(--muted); font-size: 9px; }
+.mini-stats b { font-size: 13px; }
+.mini-stats .h b { color: #f08a8a; } .mini-stats .m b { color: #f0c06d; }
+.mini-grid { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 10px; }
+.mini-dist { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 11px; }
+.mini-dist b { display: block; font-size: 11px; margin-bottom: 8px; }
+.mini-donut { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; margin: 0 auto 10px; }
+.mini-donut i { width: 46px; height: 46px; border-radius: 50%; background: var(--panel); }
+.mini-dist ul { list-style: none; padding: 0; margin: 0; }
+.mini-dist li { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; color: var(--muted); }
+.mini-dist li .lvl { font-weight: 500; font-size: 11px; }
+.mini-dist li .lvl::before { width: 8px; height: 8px; }
+.mini-dist em { font-style: normal; color: var(--text); }

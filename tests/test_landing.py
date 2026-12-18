@@ -96,7 +96,33 @@ def test_landing_page_is_self_contained():
         assert "@import" not in html and "fonts.googleapis" not in html
     assert "<script" not in page()
     css = (DOCS / "assets" / "site.css").read_text(encoding="utf-8")
-    assert "url(" not in css and "@import" not in css
+    assert "@import" not in css
+    urls = re.findall(r'url\("?([^")]+)"?\)', css)
+    assert urls, "expected bundled fonts"
+    for url in urls:
+        assert not url.startswith(("http:", "https:", "//")), url
+        assert (DOCS / "assets" / url).is_file(), url
+
+
+def test_bundled_fonts_are_woff2_with_licences():
+    fonts = DOCS / "assets" / "fonts"
+    for name in ("inter-latin.woff2", "manrope-latin.woff2"):
+        assert (fonts / name).read_bytes()[:4] == b"wOF2"
+    for name in ("OFL-Inter.txt", "OFL-Manrope.txt"):
+        assert "SIL Open Font License" in (fonts / name).read_text(encoding="utf-8")
+
+
+def test_hero_preview_numbers_match_the_demo_map():
+    html = page()
+    demo = DEMO.read_text(encoding="utf-8")
+    data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', demo, re.S).group(1))
+    counts = {lvl: sum(f["level"] == lvl for f in data["files"]) for lvl in ("hard", "medium", "easy")}
+    total = len(data["files"])
+    assert f'data-stat="files">{total}<' in html
+    for lvl in ("hard", "medium"):
+        assert f'data-stat="{lvl}">{counts[lvl]}<' in html
+    for lvl in ("hard", "medium", "easy"):
+        assert f'data-pct="{lvl}">{round(counts[lvl] / total * 100)}%<' in html
 
 
 def test_landing_page_does_not_overclaim_network_or_hosting():
