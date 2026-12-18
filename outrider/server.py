@@ -31,6 +31,8 @@ from .transcripts import DEFAULT_PROJECTS_DIR, load_sessions
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 MAX_BODY_BYTES = 64 * 1024
+#: Oversized bodies up to this size are read and discarded before the 413.
+MAX_DRAIN_BYTES = 1024 * 1024
 #: How long the server reuses a built map before re-reading transcripts.
 MAP_CACHE_SECONDS = 20.0
 
@@ -137,8 +139,18 @@ class _Handler(BaseHTTPRequestHandler):
             self._json(400, {"error": "empty body"})
             return
         if length > MAX_BODY_BYTES:
-            # The body is not read, so do not reuse the connection.
-            self.close_connection = True
+            # Drain a moderately oversized body so the client reliably receives
+            # the 413 (closing early makes Windows abort the client's send).
+            # Anything larger is not read, and the connection is closed.
+            if length <= MAX_DRAIN_BYTES:
+                remaining = length
+                while remaining > 0:
+                    chunk = self.rfile.read(min(remaining, 65536))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+            else:
+                self.close_connection = True
             self._json(413, {"error": "request body too large"})
             return
         raw = self.rfile.read(length)

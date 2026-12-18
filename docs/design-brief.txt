@@ -160,7 +160,7 @@ C. SOCIAL / VIDEO ASSETS
 5. CONTENT RULES
 ====================================================================
 - Copy comes from docs/index.html and docs/branding.txt; keep numbers exact
-  (9/9 verified, -23% / -16% steps, 6/8 -> 7/8, 638 tests).
+  (9/9 verified, -23% / -16% steps, 6/8 -> 7/8, 639 tests).
 - Always show the VERIFIED vs DROPPED contrast with reasons — it is the
   trust story.
 - Do not add login, pricing, testimonials, or "trusted by" logos — the
