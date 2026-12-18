@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outrider — where agents struggle, and a scout ahead of them</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --line: #2a2f3a; --text: #e6e9ef; --muted: #8b93a7;
+    --hard: #d64545; --medium: #d99a2b; --easy: #2f9e6b; --accent: #5b9dff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  a { color: var(--accent); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+  header { border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; }
+  header .brand { font-weight: 700; letter-spacing: .02em; }
+  header nav a { margin-left: 16px; text-decoration: none; }
+  .hero { padding: 64px 0 40px; }
+  .hero h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.1; margin: 0 0 16px; }
+  .hero h1 em { color: var(--accent); font-style: normal; }
+  .hero p.lead { font-size: 19px; color: var(--muted); max-width: 680px; margin: 0 0 28px; }
+  .cta { display: inline-block; }
+  .cta a { display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 0 8px 8px 0; }
+  .cta a.primary { background: var(--accent); color: #0b1220; }
+  .cta a.secondary { border: 1px solid var(--line); color: var(--text); }
+  section { padding: 36px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 22px; margin: 0 0 14px; }
+  h3 { font-size: 16px; margin: 0 0 6px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .card p { margin: 0; color: var(--muted); }
+  .card .n { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center; font-weight: 700; background: var(--accent); color: #0b1220; margin-bottom: 10px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .stat b { display: block; font-size: 26px; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .stat.easy b { color: var(--easy); } .stat.medium b { color: var(--medium); } .stat.hard b { color: var(--hard); } .stat.accent b { color: var(--accent); }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  ul.docs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+  ul.docs li { padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  ul.docs li span { display: block; color: var(--muted); font-size: 13px; }
+  footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+  @media (max-width: 760px) { .steps, .stats, ul.docs { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="brand">Outrider</span>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#start">Quickstart</a>
+      <a href="#docs">Docs</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Your coding agents struggle in the same places. <em>Outrider shows you where — and sends a scout ahead.</em></h1>
+      <p class="lead">It reads the Claude Code session logs already on your machine, scores every file by how much agents struggled there, and before the next task sends an ultra-fast open model to scout ahead with a short briefing where every claim is checked mechanically.</p>
+      <div class="cta">
+        <a class="primary" href="https://github.com/tomcode1000/outrider#readme">Read the README</a>
+        <a class="secondary" href="#evidence">See the evidence</a>
+        <a class="secondary" href="#docs">Documents</a>
+      </div>
+    </div>
+
+    <section id="how">
+      <h2>What happens, in order</h2>
+      <div class="steps">
+        <div class="card"><span class="n">1</span><h3>See where</h3><p><code>outrider map</code> turns your session logs — tool calls, errors, the model Nexus routed each turn — into a heat map: red files are where agents edit, fail tests and come back.</p></div>
+        <div class="card"><span class="n">2</span><h3>Scout ahead</h3><p>When a task touches a hot file, an ultra-fast model explores the repo with <code>read_file</code> and <code>grep</code>, then submits claims: a quoted line, a symbol, a failing test command.</p></div>
+        <div class="card"><span class="n">3</span><h3>Check, then hand off</h3><p>Outrider verifies each claim mechanically. Unverified claims are dropped. The checked briefing reaches the agent before it starts — via hook, MCP tool, CLI or the local web page.</p></div>
+      </div>
+      <p style="color: var(--muted); margin-top: 16px;">After the task, the new session is already in the logs, so the map gets sharper on its own. No new recording, no notes files, no router.</p>
+    </section>
+
+    <section id="evidence">
+      <h2>What we measured</h2>
+      <div class="stats">
+        <div class="stat easy"><b>9 / 9</b><span>claims verified, 0 dropped, in a live Fireworks brief through Nexus Auto</span></div>
+        <div class="stat accent"><b>-23% / -16%</b><span>fewer steps to a fix with the briefing (easy / hard eval set, ultra-fast fixer)</span></div>
+        <div class="stat medium"><b>6/8 → 7/8</b><span>hard tasks passed by a weaker fixer (<code>glm-flash-latest</code>) with the same briefings</span></div>
+        <div class="stat hard"><b>609</b><span>tests, on Linux and Windows, Python 3.11 and 3.12</span></div>
+      </div>
+      <p style="color: var(--muted); margin-top: 14px;">Small samples, one run per cell, seeded repos — the raw records and caveats are in the <a href="https://github.com/tomcode1000/outrider#eval">README eval section</a>.</p>
+    </section>
+
+    <section id="start">
+      <h2>Run it locally</h2>
+      <p style="color: var(--muted);">Python 3.11+. The map needs nothing else; the scout needs a Fireworks API key (<code>FIREWORKS_API_KEY</code> in the environment or a gitignored <code>.env</code>).</p>
+      <pre><code>python -m pip install -e ".[dev]"
+python -m outrider serve                      # heat map + scout panel at http://127.0.0.1:8765/
+python -m outrider brief "fix the rounding bug in app/calc.py"
+claude mcp add outrider -- python -m outrider mcp</code></pre>
+      <p style="color: var(--muted);">Claude Code hook: add <code>python -m outrider hook</code> as a <code>UserPromptSubmit</code> command in <code>~/.claude/settings.json</code>. Full setup in the <a href="https://github.com/tomcode1000/outrider#run-it">README</a>.</p>
+    </section>
+
+    <section id="docs">
+      <h2>Documents for builders and judges</h2>
+      <ul class="docs">
+        <li><a href="https://github.com/tomcode1000/outrider#readme">README</a><span>Problem, quickstart, how it fits together, scoring, eval tables</span></li>
+        <li><a href="https://github.com/tomcode1000/outrider#for-judges">For judges</a><span>Every claim with a one-click link to its evidence</span></li>
+        <li><a href="runs/2026-12-18T124539Z-brief.json">Live brief record</a><span>Real Fireworks responses through Nexus Auto, key scrubbed</span></li>
+        <li><a href="runs/eval-2026-12-18.md">Easy eval report</a><span>10 tasks, baseline vs briefing, raw JSON linked</span></li>
+        <li><a href="runs/eval-hard-2026-12-18.md">Hard eval report</a><span>8 billing tasks, ultra-fast fixer</span></li>
+        <li><a href="runs/eval-hard-glm-flash-2026-12-18.md">Weaker-fixer eval</a><span>Same briefings, <code>glm-flash-latest</code> fixer: 6/8 → 7/8</span></li>
+        <li><a href="https://github.com/tomcode1000/outrider/blob/main/RESEARCH.md">Research</a><span>Why a verified scout, not notes files or router choice alone</span></li>
+        <li><a href="https://github.com/tomcode1000/outrider/tree/main/outrider">Source</a><span>transcripts, signals, map, scout, fireworks, server, mcp, hook, evaluate</span></li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    Outrider — built for the Fireworks Ultra-fast Buildathon (Indie track). Every line written in a Claude Code session routed through Fireworks Nexus.
+    Demo video and the live local page are shown in the submission; run <code>python -m outrider serve</code> to open it yourself.
+  </div>
+</footer>
+</body>
+</html>
