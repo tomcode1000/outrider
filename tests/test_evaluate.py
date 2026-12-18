@@ -96,6 +96,31 @@ def test_load_real_tasks_and_fixture():
         assert task.hot_files
 
 
+def test_load_hard_tasks_and_fixture():
+    tasks = load_tasks(REPO_ROOT / "evals" / "tasks_hard.json", REPO_ROOT / "evals" / "fixture_hard")
+    assert len(tasks) == 8
+    for task in tasks:
+        assert (REPO_ROOT / "evals" / "hidden_hard" / f"{task.id}.py").is_file()
+        assert task.hot_files
+
+
+@pytest.mark.parametrize("fixture_name", ["fixture", "fixture_hard"])
+def test_seeded_fixture_visible_tests_pass(fixture_name, tmp_path):
+    """The visible tests must be green on the seeded (buggy) repos."""
+    import subprocess
+    import sys
+
+    ws = prepare_workspace(REPO_ROOT / "evals" / fixture_name, tmp_path, "seeded")
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
+        cwd=ws,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_load_tasks_fields(tmp_path):
     path = tmp_path / "tasks.json"
     path.write_text(json.dumps({"tasks": [{"id": "a", "prompt": " do it ", "hot_files": ["x.py"], "max_steps": 3}]}), encoding="utf-8")

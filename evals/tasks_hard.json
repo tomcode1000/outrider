@@ -1,0 +1,44 @@
+{
+  "tasks": [
+    {
+      "id": "split-largest-remainder",
+      "prompt": "split_remainder hands leftover cents to the first shares in order. It should give them to the shares with the largest fractional remainders, with ties going to the earlier share: 10 split by [1, 1, 1, 1] should be [3, 3, 2, 2], and 7 split by [2, 1, 1] should be [3, 2, 2].",
+      "hot_files": ["billing/money.py"]
+    },
+    {
+      "id": "tiered-marginal",
+      "prompt": "tiered_price applies one discount rate to every unit. The tiers are marginal: the first 10 units are full price, the next 40 are 90%, and anything above 50 is 80%. So 60 units at 1.00 should cost 54.00 (not 48.00) and 50 units at 1.00 should cost 46.00.",
+      "hot_files": ["billing/pricing.py"]
+    },
+    {
+      "id": "coupon-stack-cap",
+      "prompt": "stack_coupons adds coupon percentages together and never caps them. Coupons should apply one after another (10% then 10% on 100.00 is 81.00, not 80.00) and the total discount can never exceed 50% of the original price (40% then 40% on 100.00 is 50.00).",
+      "hot_files": ["billing/pricing.py"]
+    },
+    {
+      "id": "overdue-days",
+      "prompt": "overdue_days reports 1 on the due date and negative numbers before it. It should return 0 on or before the due date and the number of days past due after it (for an invoice due 2026-01-31: on 2026-01-31 -> 0, on 2026-02-01 -> 1, on 2026-02-10 -> 10).",
+      "hot_files": ["billing/invoices.py"]
+    },
+    {
+      "id": "prorate-month-length",
+      "prompt": "prorate assumes every month has 30 days and drops the start day. It should charge for the rest of the actual calendar month, counting start_day: a 300.00 monthly plan starting 2026-02-15 gets 14 of February's 28 days -> 150.00, and starting on the first day of a 31-day month gets the whole monthly amount.",
+      "hot_files": ["billing/invoices.py"]
+    },
+    {
+      "id": "running-balance-order",
+      "prompt": "running_balance returns balances in input order. Entries should be ordered by date and then by id (both ascending, ids compared as numbers) before the running total is taken.",
+      "hot_files": ["billing/ledger.py"]
+    },
+    {
+      "id": "running-balance-rounding",
+      "prompt": "running_balance accumulates raw floats and rounds only at the end, so a single 1.005 entry reports 1.0 instead of 1.01. Each entry's amount should be rounded half up to cents before it is added.",
+      "hot_files": ["billing/ledger.py"]
+    },
+    {
+      "id": "checkout-order",
+      "prompt": "checkout taxes the order before coupons are applied and rounds nothing between steps. The order should be: tiered item subtotal (rounded), coupons stacked on the subtotal (rounded, capped at 50%), then tax on the discounted subtotal (rounded), with total = discounted + tax. Example: one 100.00 item, coupons [10, 10], 10% tax -> subtotal 100.00, tax 8.10, total 89.10.",
+      "hot_files": ["billing/ledger.py", "billing/pricing.py", "billing/money.py"]
+    }
+  ]
+}

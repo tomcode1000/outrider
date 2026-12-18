@@ -27,7 +27,7 @@ Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fi
 | The before/after eval harness: fresh workspace per run, exact-match edits, hidden tests added only after the agent stops, original fixture never touched, API failures counted as failed runs | [tests/test_evaluate.py](tests/test_evaluate.py) · [outrider/evaluate.py](outrider/evaluate.py) |
 | The local server (`outrider serve`): loopback only, no files served from disk, POST `/api/brief` requires JSON and is size-capped, the map is cached, and the live scout panel renders verified vs dropped claims | [tests/test_server.py](tests/test_server.py) · [outrider/server.py](outrider/server.py) |
 | Before/after eval on 10 seeded tasks (`deepseek-v4p1-flash-1214-ultrafast`): baseline 10/10, briefing 10/10; mean steps 6.0 → 4.6, mean seconds 13.95 → 12.56 | [docs/runs/eval-2026-12-18.md](docs/runs/eval-2026-12-18.md) · [raw JSON](docs/runs/eval-2026-12-18.json) |
-| 591 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
+| 594 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
 | Security scanning on every push | [CodeQL workflow](.github/workflows/codeql.yml) |
 
 Live demo and demo video: coming before submission (Dec 20).
@@ -63,7 +63,7 @@ python -m outrider brief "..." --model deepseek-v4p1-flash-1214-ultrafast --json
 python -m outrider brief "..." --save-run docs/runs              # also save the scrubbed request/response record
 python -m outrider eval --model deepseek-v4p1-flash-1214-ultrafast --out docs/runs/eval.json
 
-python -m pytest                           # 591 tests
+python -m pytest                           # 594 tests
 ```
 
 `python -m outrider ...` works everywhere Python is on PATH. If your Python's `Scripts` directory is on PATH (common on macOS/Linux and python.org installs on Windows), the short `outrider ...` form works too; on Microsoft Store Python for Windows it usually does not.
