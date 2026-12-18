@@ -60,6 +60,28 @@ What is built right now:
 
 In CI the scout runs against a scripted fake model. A live run against Fireworks is saved in [docs/runs/2026-12-18T124539Z-brief.json](docs/runs/2026-12-18T124539Z-brief.json): the brief, every verified claim, and the raw request/response history (no auth headers).
 
+## How the pieces fit
+
+```
+Claude Code sessions (routed by Nexus)
+  ~/.claude/projects/<slug>/*.jsonl          (already on the developer's machine)
+        |
+   transcripts.py  ->  signals.py  ->  map.py  ->  .outrider/map.html   (static file)
+                                   \->  server.py ->  outrider serve   (http://127.0.0.1:8765/)
+                                                         |
+                                            map page + "Scout a task" box
+
+A task (outrider brief | MCP outrider_brief | Claude Code hook | Scout box)
+        |
+   scout.py: ultra-fast model (Fireworks, model=auto) + read_file / grep
+        |
+   claims  ->  verify_claim: line quote matches | symbol exists | test command fails
+        |
+   checked briefing  ->  the coding agent
+```
+
+Everything runs on the developer's machine. `outrider serve` is the local web UI; there is no hosted backend, no account and no database - the page is generated from the local transcripts on request, and the only network call is the scout's request to Fireworks.
+
 ## Run it
 
 **Requirements:** Python 3.11 or newer (no third-party runtime dependencies). Claude Code with local transcripts (`~/.claude/projects/`) for the map. A Fireworks API key only for the scout features (`brief`, the `serve` panel, `mcp`, `hook`, `eval`); the key is never needed for `map`.
