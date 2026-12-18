@@ -1,0 +1,176 @@
+OUTRIDER — PRODUCT & BRANDING BRIEF
+(for the branding manager)
+Last updated: 2026-12-18
+
+====================================================================
+1. NAME
+====================================================================
+Outrider (one word, capital O). An outrider is a scout who rides ahead of
+a group to check the route. That is the product in one word.
+
+====================================================================
+2. THE PITCH (use these exact lines)
+====================================================================
+One sentence:
+  Outrider shows where AI coding agents struggle in your codebase, and
+  sends an ultra-fast scout ahead of them there.
+
+Three lines:
+  Coding agents don't fail evenly. Some files they breeze through; others
+  they edit, fail the tests on, and come back to across sessions.
+  Outrider shows you where those places are in your repo, from the
+  Claude Code session logs already on your machine.
+  Then, before the next task there, an ultra-fast open model scouts ahead
+  and hands your agent a short briefing where every claim is checked.
+
+Short overview (147 characters, fits the 180-char submission limit):
+  Outrider shows where AI coding agents struggle in your codebase, then
+  sends an ultra-fast scout ahead with a checked briefing before the next
+  task.
+
+====================================================================
+3. THE PROBLEM
+====================================================================
+- Coding agents struggle in specific places, not everywhere: they edit,
+  fail tests, retry and revisit the same files across sessions.
+- A developer only ever sees one session at a time, so they cannot see
+  where in the codebase the landmines are.
+- Every new task starts blind, and fast/cheap models need the most help
+  in exactly those hard places.
+- Research: after one failed edit, the chance of eventual success drops
+  from 90.5% to 57.2% (SWE-agent study). Generic notes files
+  (CLAUDE.md / AGENTS.md) do not improve success and add ~20% cost
+  (ETH Zurich study).
+
+====================================================================
+4. WHAT OUTRIDER DOES (two halves of one product)
+====================================================================
+HALF 1 — SEE WHERE  ("outrider map")
+  Reads the Claude Code transcripts already on disk
+  (~/.claude/projects/<slug>/*.jsonl): every tool call, every error, and
+  the model Nexus routed each turn. Scores every file the agent touched
+  and draws a heat map: red = agents struggle, amber = medium, green = easy.
+  Click a file: see the evidence (edits and re-edits, tool errors, failed
+  test runs, messages touching it, sessions, fast vs strong model share).
+
+HALF 2 — SCOUT AHEAD  ("outrider brief")
+  Before a task in a hot area, an ultra-fast open model explores the repo
+  with read_file and grep, then submits claims:
+    - fact   = a quoted line at a file:line
+    - symbol = an identifier that exists in a file
+    - repro  = a test command that really fails
+  Outrider checks every claim mechanically. Unverified claims are dropped
+  and shown as dropped with the reason. Only checked facts reach the agent.
+  Delivery: Claude Code hook (automatic when a prompt names a hot file),
+  MCP tool "outrider_brief", CLI, or the "Scout a task" box on the local page.
+
+After the task, the new session is already in the logs, so the map gets
+sharper by itself. No new recording, no accounts, no database.
+
+====================================================================
+5. WHAT IT IS NOT (important for messaging)
+====================================================================
+- NOT a notes file. Briefings are per-task and verified, not a static
+  CLAUDE.md for the whole repo.
+- NOT a router. Nexus routes each request to a model; Outrider reads the
+  trail Nexus leaves and calls Fireworks with model=auto.
+- NOT a hosted dashboard. Everything runs on the developer's machine;
+  the page is a local web app on 127.0.0.1. The only network call is the
+  scout's request to Fireworks.
+- Do not frame the map as a judgement of Nexus. A red file means "tasks in
+  this area were hard for agents" (failed tests, retries, revisits), not
+  "Nexus routed badly". The model share shows Nexus adapting — a strength.
+
+====================================================================
+6. AUDIENCE
+====================================================================
+Primary: developers and small teams who use coding agents (Claude Code)
+on a real codebase, especially with fast / cheap models.
+Secondary: anyone evaluating AI coding agents or building developer tools.
+
+====================================================================
+7. PROOF POINTS (only use numbers that are in the repo)
+====================================================================
+- Live brief through Fireworks Nexus Auto: 6 steps, 9 claims, 9 verified,
+  0 dropped. Record: docs/runs/2026-12-18T124539Z-brief.json
+- Real transcripts: 53 files mapped from this build's own session.
+- Eval, easy set (10 seeded tasks, ultra-fast fixer):
+  pass rate 10/10 vs 10/10; mean steps 6.0 -> 4.6 (-23%); time 13.95s -> 12.56s.
+- Eval, hard set (8 seeded tasks, ultra-fast fixer):
+  pass rate 7/8 vs 7/8; mean steps 6.12 -> 5.12 (-16%).
+- Eval, hard set with a weaker fixer (glm-flash-latest, same briefings):
+  pass rate 6/8 (75%) -> 7/8 (88%); one task flipped from fail to pass.
+- 609 automated tests; CI on Linux + Windows, Python 3.11 and 3.12.
+- Caveat to keep honest: small samples (8-10 tasks, one run per cell,
+  seeded repos). Say "measured" or "in our eval", never "guaranteed".
+
+====================================================================
+8. TAGLINE OPTIONS
+====================================================================
+  "See where your agents struggle. Send a scout ahead."
+  "The map shows where. The scout goes first."
+  "Checked facts before the agent starts."
+  "An ultra-fast scout ahead of your coding agent."
+
+====================================================================
+9. VOICE AND TONE
+====================================================================
+Do: plain, precise, developer-to-developer. Short sentences. Concrete
+    numbers and file names. Honest about sample size.
+Don't: hype words ("revolutionary", "10x", "supercharge"), AI mysticism,
+    anthropomorphising the scout, claiming pass-rate guarantees, or
+    anything that sounds like an audit of Fireworks Nexus.
+Words we use: heat map, hot file, hard / medium / easy, scout, briefing,
+    claim, verified, dropped, checked facts, routing trail, ultra-fast model.
+Words we avoid: copilot, assistant, magic, autopilot, dashboard (for now).
+
+====================================================================
+10. VISUAL IDENTITY (current, as shipped in the product)
+====================================================================
+Look: dark, calm, technical. One accent colour; red/amber/green used ONLY
+for difficulty (hard / medium / easy). No purple AI gradients, no robots,
+no glowing brains. The signature visual is the treemap of files.
+Colours:
+  background   #0f1115
+  panel        #171a21
+  border/line  #2a2f3a
+  text         #e6e9ef
+  muted text   #8b93a7
+  accent       #5b9dff  (buttons, links, highlights)
+  hard (red)   #d64545
+  medium       #d99a2b
+  easy (green) #2f9e6b
+Typography: system UI sans (system-ui, Segoe UI, Roboto); monospace
+  (ui-monospace, Consolas) for code, paths, commands. No webfonts.
+Shape: 8-10px radius on cards/panels; flat, 1px borders; no shadows.
+Assets to produce: wordmark "Outrider", favicon (a small treemap tile or
+  a path/compass mark), social preview 1280x640, video thumbnail.
+
+====================================================================
+11. BOILERPLATE
+====================================================================
+Short (about 25 words):
+  Outrider maps where AI coding agents struggle in your codebase and sends
+  an ultra-fast scout ahead with a checked briefing before the next task.
+
+Medium (about 60 words):
+  Coding agents struggle in the same places, and developers cannot see
+  where. Outrider reads the Claude Code session logs already on the machine
+  and maps every file by how much agents struggled there. Before a task in
+  a hot area, an ultra-fast open model scouts ahead and hands the agent a
+  short briefing in which every claim is checked mechanically; unverified
+  claims are dropped.
+
+Long: see sections 3, 4 and 7 of this file.
+
+====================================================================
+12. WHERE THE EVIDENCE LIVES
+====================================================================
+Repo:    https://github.com/tomcode1000/outrider
+README:  For judges table (claim -> evidence), Run it, The UI, Eval
+Runs:    docs/runs/2026-12-18T124539Z-brief.json  (live Fireworks brief)
+         docs/runs/eval-2026-12-18.md             (easy set)
+         docs/runs/eval-hard-2026-12-18.md        (hard set)
+         docs/runs/eval-hard-glm-flash-2026-12-18.md (weaker fixer)
+Research: RESEARCH.md
+Landing: docs/index.html
