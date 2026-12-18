@@ -65,6 +65,16 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Save the brief and the raw Fireworks request/response history (key scrubbed) as JSON in DIR",
     )
 
+    eval_cmd = sub.add_parser("eval", help="Run the before/after briefing eval")
+    eval_cmd.add_argument("--fixture", default="evals/fixture")
+    eval_cmd.add_argument("--tasks", default="evals/tasks.json")
+    eval_cmd.add_argument("--hidden", default="evals/hidden")
+    eval_cmd.add_argument("--work-dir", default=".outrider/eval")
+    eval_cmd.add_argument("--model", default=None, help="Fireworks model id (default: OUTRIDER_MODEL or 'auto')")
+    eval_cmd.add_argument("--max-steps", type=int, default=None, help="Override per-task step limit")
+    eval_cmd.add_argument("--out", default=None, help="Save the raw report JSON here")
+    eval_cmd.add_argument("--report", default=None, help="Also write the markdown report here")
+
     sub.add_parser("mcp", help="Run the Outrider MCP server (stdio) exposing outrider_brief")
     sub.add_parser("hook", help="Claude Code UserPromptSubmit hook: scout ahead when a prompt names a hot file")
 
@@ -240,6 +250,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             as_json=args.as_json,
             save_run=args.save_run,
         )
+    if args.command == "eval":
+        from . import evaluate
+
+        forwarded = ["--fixture", args.fixture, "--tasks", args.tasks, "--hidden", args.hidden, "--work-dir", args.work_dir]
+        if args.model:
+            forwarded += ["--model", args.model]
+        if args.max_steps is not None:
+            forwarded += ["--max-steps", str(args.max_steps)]
+        if args.out:
+            forwarded += ["--out", args.out]
+        if args.report:
+            forwarded += ["--report", args.report]
+        return evaluate.main(forwarded)
     if args.command == "mcp":
         return cmd_mcp()
     if args.command == "hook":

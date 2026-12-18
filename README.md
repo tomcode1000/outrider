@@ -24,7 +24,8 @@ Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fi
 | The scout's Fireworks client: request shape, response parsing, HTTP/network/timeout errors, and the API key is scrubbed from every error message | [tests/test_fireworks.py](tests/test_fireworks.py) · [outrider/fireworks.py](outrider/fireworks.py) |
 | Live Fireworks run through Nexus Auto (`model: auto` → `deepseek-v4p1-flash-1214-ultrafast`): 6 steps, 9 claims submitted, 9 verified, 0 dropped, key absent from the saved record | [docs/runs/2026-12-18T124539Z-brief.json](docs/runs/2026-12-18T124539Z-brief.json) |
 | MCP tool `outrider_brief` (stdio JSON-RPC) and the Claude Code `UserPromptSubmit` hook, which never blocks a prompt | [tests/test_mcp_hook.py](tests/test_mcp_hook.py) · [outrider/mcp_server.py](outrider/mcp_server.py) · [outrider/hook.py](outrider/hook.py) |
-| 503 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
+| The before/after eval harness: fresh workspace per run, exact-match edits, hidden tests added only after the agent stops, original fixture never touched, API failures counted as failed runs | [tests/test_evaluate.py](tests/test_evaluate.py) · [outrider/evaluate.py](outrider/evaluate.py) |
+| 554 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
 | Security scanning on every push | [CodeQL workflow](.github/workflows/codeql.yml) |
 
 Live demo and demo video: coming before submission (Dec 20).
@@ -38,6 +39,7 @@ What is built right now:
 - **Heat map** (`outrider map`): writes `.outrider/map.html`, a self-contained page with a treemap (red = agents struggle, green = easy) and a click-through detail panel showing every signal behind a file's score.
 - **Scout** (`outrider brief "<task>"`): an ultra-fast model (Fireworks, OpenAI-compatible API) explores the repo with `read_file` and `grep` tools, submits claims, and only the mechanically verified claims reach the briefing. Repro commands are restricted to test commands with no shell operators, run without a shell, and must fail.
 - **Agent integrations**: MCP server (`outrider mcp`) exposing `outrider_brief`, and a Claude Code `UserPromptSubmit` hook (`outrider hook`) that scouts only when the prompt names a hot file.
+- **Before/after eval** (`outrider eval`): 10 seeded bug-fix tasks in `evals/fixture`; a fast model runs each task on a fresh copy with and without the scout's briefing, then a hidden test grades the result.
 - **CI**: pytest on Ubuntu + Windows (Python 3.11, 3.12), test-summary badge data, CodeQL.
 
 In CI the scout runs against a scripted fake model. A live run against Fireworks is saved in [docs/runs/2026-12-18T124539Z-brief.json](docs/runs/2026-12-18T124539Z-brief.json): the brief, every verified claim, and the raw request/response history (no auth headers).

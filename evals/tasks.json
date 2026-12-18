@@ -1,0 +1,54 @@
+{
+  "tasks": [
+    {
+      "id": "split-remainder",
+      "prompt": "When a 100 cent refund is split three ways, one cent disappears: split_evenly returns [33, 33, 33]. It should conserve the total, giving leftover cents one each to the earliest shares (100 / 3 -> [34, 33, 33]).",
+      "hot_files": ["ledger/rounding.py"]
+    },
+    {
+      "id": "round-half-up",
+      "prompt": "round_cents rounds half-cent amounts the wrong way: 2.675 becomes 2.67 and 0.125 becomes 0.12. Prices must round half up to cents (2.675 -> 2.68, 0.125 -> 0.13, 1.005 -> 1.01).",
+      "hot_files": ["ledger/rounding.py"]
+    },
+    {
+      "id": "percent-discount",
+      "prompt": "apply_percent treats the percentage as a flat amount: a 20% discount on a $50 item returns 49.8. It should return the price after taking that percentage off (50 at 20% -> 40.0).",
+      "hot_files": ["ledger/discounts.py"]
+    },
+    {
+      "id": "bulk-boundary",
+      "prompt": "bulk_discount misses its tier boundaries: exactly 10 units gets 0% and exactly 50 units gets 10%. The tiers should start at 10 units (10%) and 50 units (20%).",
+      "hot_files": ["ledger/discounts.py"]
+    },
+    {
+      "id": "days-inclusive",
+      "prompt": "days_between returns 0 for the same day and 1 for two consecutive days. It should count both the start and the end day (same day -> 1, consecutive -> 2).",
+      "hot_files": ["ledger/dates.py"]
+    },
+    {
+      "id": "business-days",
+      "prompt": "add_business_days moves by calendar days: from a Friday it lands on Saturday. It should move only Monday to Friday, so Friday plus 1 business day is the following Monday, and starting on a weekend still lands on a weekday.",
+      "hot_files": ["ledger/dates.py"]
+    },
+    {
+      "id": "tax-rounding",
+      "prompt": "tax_for returns unrounded amounts like 0.825 and 1.999. It should round half up to cents (0.825 -> 0.83, 1.999 -> 2.0, 0.0165 -> 0.02).",
+      "hot_files": ["ledger/tax.py"]
+    },
+    {
+      "id": "with-tax",
+      "prompt": "with_tax charges the tax twice: with_tax(100, 0.2) returns 140.0. It should return the amount plus the tax once (120.0).",
+      "hot_files": ["ledger/tax.py"]
+    },
+    {
+      "id": "summarize-total",
+      "prompt": "summarize reports 0 revenue for order rows that have qty and unit_price but no amount field. Total revenue should be the sum of qty * unit_price, rounded to cents, and any amount field must be ignored.",
+      "hot_files": ["ledger/report.py"]
+    },
+    {
+      "id": "top-items",
+      "prompt": "top_items returns the cheapest items first. It should return the names of the n rows with the highest revenue (qty * unit_price), highest first.",
+      "hot_files": ["ledger/report.py"]
+    }
+  ]
+}
