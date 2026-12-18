@@ -49,40 +49,66 @@ In CI the scout runs against a scripted fake model. A live run against Fireworks
 
 ## Run it
 
+**Requirements:** Python 3.11 or newer (no third-party runtime dependencies). Claude Code with local transcripts (`~/.claude/projects/`) for the map. A Fireworks API key only for the scout features (`brief`, the `serve` panel, `mcp`, `hook`, `eval`); the key is never needed for `map`.
+
 ```bash
-pip install -e ".[dev]"
-outrider map            # build the heat map from local transcripts and open it
-outrider map --no-open  # write .outrider/map.html without opening a browser
-outrider serve          # map + live scout panel at http://127.0.0.1:8765/ (Ctrl+C to stop)
-outrider eval --model deepseek-v4p1-flash-1214-ultrafast --out docs/runs/eval.json
-export FIREWORKS_API_KEY=...   # or put FIREWORKS_API_KEY=... in .env (gitignored)
-outrider brief "fix the rounding bug in app/calc.py"   # scout a task (model: auto by default)
-outrider brief "..." --model deepseek-v4p1-flash-1214-ultrafast --json
-outrider brief "..." --save-run docs/runs   # also save the scrubbed request/response record
-pytest                  # run the tests
+python -m pip install -e ".[dev]"          # runtime has no deps; [dev] adds pytest
+
+python -m outrider map                     # heat map from local transcripts -> opens .outrider/map.html
+python -m outrider map --no-open           # write .outrider/map.html without opening a browser
+python -m outrider serve                   # map + live scout panel at http://127.0.0.1:8765/ (Ctrl+C stops)
+
+python -m outrider brief "fix the rounding bug in app/calc.py"   # scout a task (model: auto by default)
+python -m outrider brief "..." --model deepseek-v4p1-flash-1214-ultrafast --json
+python -m outrider brief "..." --save-run docs/runs              # also save the scrubbed request/response record
+python -m outrider eval --model deepseek-v4p1-flash-1214-ultrafast --out docs/runs/eval.json
+
+python -m pytest                           # 591 tests
 ```
 
-The key is read from `FIREWORKS_API_KEY` (environment, or a gitignored `.env` in the current directory or repo root; the environment wins). `map` and the transcript parsing stay entirely local. `brief` (and the hook / MCP tool) send the task and the files the scout reads to Fireworks. The model is `OUTRIDER_MODEL` or `--model`, defaulting to `auto` (Nexus Auto); pin an ultra-fast id if you want one model.
+`python -m outrider ...` works everywhere Python is on PATH. If your Python's `Scripts` directory is on PATH (common on macOS/Linux and python.org installs on Windows), the short `outrider ...` form works too; on Microsoft Store Python for Windows it usually does not.
+
+Every command accepts `--help`. Useful options: `map`/`serve`/`brief` take `--repo` (default: current directory) and `--projects-dir` (default `~/.claude/projects`); `serve` takes `--port` (default 8765) and `--no-open`; `brief` takes `--model`, `--max-steps` (default 10) and `--json`.
+
+**The key:** set `FIREWORKS_API_KEY` in the environment, or put `FIREWORKS_API_KEY=...` in a `.env` file in the current directory or repo root (gitignored; the environment wins). `map` and the transcript parsing stay entirely local. `brief` (and the `serve` panel, hook and MCP tool) send the task and the files the scout reads to Fireworks. The model is `OUTRIDER_MODEL` or `--model`, defaulting to `auto` (Nexus Auto); pin an ultra-fast id if you want one model.
+
+### The UI
+
+`outrider serve` runs a local web server on `127.0.0.1:8765` (loopback only). It serves one page with two parts:
+
+1. **Heat map** - a treemap of the repo, one tile per file that agents touched, sized and coloured by its difficulty score (red hard, amber medium, green easy). Click a tile for the signals behind the score: edits and re-edits, tool errors, failed test runs, messages touching it, sessions, fast vs strong model messages.
+2. **Scout a task** - a text box. Type a task and the page calls `POST /api/brief`: the ultra-fast scout explores the repo, every claim is verified mechanically, and the page lists the verified claims next to the dropped ones and why, plus the scout model, step count and raw briefing. (This panel is hidden in the static `.outrider/map.html` file, which has no server.)
+
+Routes: `GET /` (page), `GET /api/map` (map JSON), `GET /api/health`, `POST /api/brief` (`{"task": "..."}`). Nothing is served from disk; POSTs must be `application/json` and are capped at 64 KiB.
+
+There is deliberately no hosted dashboard: all data is your local transcripts, the page is a local tool, and the scout's main surface is inside the developer's own agent (MCP tool + hook) rather than another tab to check.
 
 ### Plug it into your agent
 
 MCP (Claude Code and other MCP clients):
 
 ```bash
-claude mcp add outrider -- outrider mcp
+claude mcp add outrider -- python -m outrider mcp
 ```
 
-Claude Code hook (`~/.claude/settings.json`):
+Claude Code hook (`~/.claude/settings.json`) - scouts only when the prompt names a hard/medium file, prints nothing otherwise, and never blocks the prompt:
 
 ```json
 {
   "hooks": {
     "UserPromptSubmit": [
-      { "hooks": [ { "type": "command", "command": "outrider hook" } ] }
+      { "hooks": [ { "type": "command", "command": "python -m outrider hook" } ] }
     ]
   }
 }
 ```
+
+### Troubleshooting
+
+- **`No transcripts found for <repo>`** - run from the repo directory where you used Claude Code, pass `--repo <path>`, or point `--projects-dir` at a different Claude projects folder. Transcripts are `~/.claude/projects/<slug>/*.jsonl`.
+- **`FIREWORKS_API_KEY is not set`** - only the scout features need it; see "The key" above.
+- **Port already in use** - `outrider serve --port 8766`.
+- **Nothing in the map is red** - the map only has evidence from the transcripts it read: failed test runs, tool errors, re-edits and cross-session revisits. A short clean session produces mostly green files.
 
 ## Eval
 
