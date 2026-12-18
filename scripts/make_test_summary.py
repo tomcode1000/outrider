@@ -24,7 +24,12 @@ def summarise(junit_path: str | Path) -> dict:
 
     passed = max(tests - failures - errors - skipped, 0)
     failed = failures + errors
-    message = f"{passed} passed" if failed == 0 else f"{passed} passed, {failed} failed"
+    parts = [f"{passed} passed"]
+    if failed:
+        parts.append(f"{failed} failed")
+    if skipped:
+        parts.append(f"{skipped} skipped")
+    message = ", ".join(parts)
     return {
         "schemaVersion": 1,
         "label": "tests",

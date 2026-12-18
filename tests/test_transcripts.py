@@ -242,9 +242,9 @@ def test_normalize_path_empty():
     assert normalize_path("   ") == ""
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="case-insensitive only on Windows")
-def test_normalize_path_case_on_windows():
-    assert normalize_path("C:\\Work\\Demo") == normalize_path("c:/work/demo")
+def test_normalize_path_windows_spelling_case_follows_platform():
+    same = normalize_path("C:\\Work\\Demo") == normalize_path("c:/work/demo")
+    assert same is (sys.platform == "win32")
 
 
 def test_is_within():

@@ -33,7 +33,7 @@ def test_summarise_counts_failures_errors_and_skips(tmp_path):
         encoding="utf-8",
     )
     summary = _load().summarise(xml)
-    assert summary["message"] == "6 passed, 3 failed"
+    assert summary["message"] == "6 passed, 3 failed, 1 skipped"
     assert summary["color"] == "red"
 
 
@@ -82,7 +82,7 @@ def test_summarise_all_skipped_is_green_with_zero_passed(tmp_path):
     xml = tmp_path / "report.xml"
     xml.write_text('<testsuite tests="3" failures="0" errors="0" skipped="3"/>', encoding="utf-8")
     summary = _load().summarise(xml)
-    assert summary["message"] == "0 passed"
+    assert summary["message"] == "0 passed, 3 skipped"
     assert summary["color"] == "brightgreen"
 
 
