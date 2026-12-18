@@ -460,6 +460,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--fixer-model", default=None, help="Fireworks model id for the fixing agent (default: same as --model)")
     parser.add_argument("--reuse-briefings", default=None, metavar="REPORT_JSON", help="Load the briefings from a previous report instead of running the scout again")
     parser.add_argument("--max-steps", type=int, default=None, help="Override per-task step limit")
+    parser.add_argument("--only", default=None, metavar="IDS", help="Comma-separated task ids to run (default: all)")
     parser.add_argument("--out", default=None, help="Save the raw report JSON here")
     parser.add_argument("--report", default=None, help="Also write the markdown report here")
     return parser
@@ -483,6 +484,13 @@ def main(argv: list[str] | None = None, client: Any = None, fixer_client: Any = 
     args = build_parser().parse_args(argv)
     try:
         tasks = load_tasks(args.tasks, args.fixture)
+        if args.only:
+            wanted = [part.strip() for part in args.only.split(",") if part.strip()]
+            known = {t.id for t in tasks}
+            unknown = [w for w in wanted if w not in known]
+            if unknown or not wanted:
+                raise TaskFileError(f"unknown task ids in --only: {', '.join(unknown) or '(none)'}")
+            tasks = [t for t in tasks if t.id in wanted]
         reused = load_briefings(args.reuse_briefings) if args.reuse_briefings else None
     except TaskFileError as exc:
         print(f"outrider eval: {exc}", file=sys.stderr)

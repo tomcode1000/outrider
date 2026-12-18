@@ -657,6 +657,36 @@ def test_cli_eval_forwards_fixer_options(monkeypatch, capsys):
     assert ["--reuse-briefings", "prev.json"] == argv[argv.index("--reuse-briefings") : argv.index("--reuse-briefings") + 2]
 
 
+def test_main_only_filters_tasks(tmp_path, capsys):
+    fixture, hidden, tasks = _eval_inputs(tmp_path)
+    two = json.loads(tasks.read_text(encoding="utf-8"))
+    two["tasks"].append({"id": "t2", "prompt": "same", "hot_files": ["pkg/mod.py"]})
+    tasks.write_text(json.dumps(two), encoding="utf-8")
+    (hidden / "t2.py").write_text("from pkg.mod import add\n\ndef test_add():\n    assert add(1, 1) == 2\n", encoding="utf-8")
+    out = tmp_path / "report.json"
+    code = evaluate.main(
+        ["--fixture", str(fixture), "--tasks", str(tasks), "--hidden", str(hidden), "--work-dir", str(tmp_path / "work"), "--only", "t2", "--out", str(out)],
+        client=FullFakeClient(),
+    )
+    assert code == 0
+    capsys.readouterr()
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert [t["id"] for t in data["tasks"]] == ["t2"]
+    assert {r["task_id"] for r in data["results"]} == {"t2"}
+    assert len(data["results"]) == 2
+
+
+@pytest.mark.parametrize("only", ["nope", "t1,nope", ","])
+def test_main_only_unknown_task_exits_2(tmp_path, capsys, only):
+    fixture, hidden, tasks = _eval_inputs(tmp_path)
+    code = evaluate.main(
+        ["--fixture", str(fixture), "--tasks", str(tasks), "--hidden", str(hidden), "--only", only],
+        client=FullFakeClient(),
+    )
+    assert code == 2
+    assert "--only" in capsys.readouterr().err
+
+
 def test_cli_eval_help():
     from outrider.cli import main as cli_main
 

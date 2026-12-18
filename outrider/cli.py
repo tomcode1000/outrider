@@ -84,6 +84,7 @@ def _build_parser() -> argparse.ArgumentParser:
     eval_cmd.add_argument("--fixer-model", default=None, help="Fireworks model id for the fixing agent (default: same as --model)")
     eval_cmd.add_argument("--reuse-briefings", default=None, metavar="REPORT_JSON", help="Load briefings from a previous report")
     eval_cmd.add_argument("--max-steps", type=int, default=None, help="Override per-task step limit")
+    eval_cmd.add_argument("--only", default=None, metavar="IDS", help="Comma-separated task ids to run (default: all)")
     eval_cmd.add_argument("--out", default=None, help="Save the raw report JSON here")
     eval_cmd.add_argument("--report", default=None, help="Also write the markdown report here")
 
@@ -298,6 +299,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             forwarded += ["--fixer-model", args.fixer_model]
         if args.reuse_briefings:
             forwarded += ["--reuse-briefings", args.reuse_briefings]
+        if args.only:
+            forwarded += ["--only", args.only]
         if args.max_steps is not None:
             forwarded += ["--max-steps", str(args.max_steps)]
         if args.out:
