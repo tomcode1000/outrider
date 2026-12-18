@@ -12,6 +12,7 @@ from outrider.fireworks import (
     ChatResponse,
     FireworksClient,
     FireworksError,
+    dotenv_values,
     parse_chat_response,
     scrub,
 )
@@ -166,6 +167,74 @@ def test_missing_key_raises_without_network(monkeypatch):
     client = FireworksClient()
     with pytest.raises(FireworksError, match="FIREWORKS_API_KEY is not set"):
         client.chat([{"role": "user", "content": "hi"}])
+
+
+# --- .env loading ------------------------------------------------------------
+
+
+def test_dotenv_values_parses_lines(tmp_path):
+    env = tmp_path / ".env"
+    env.write_text(
+        '# comment\n\nFIREWORKS_API_KEY="fw-abc"\nOUTRIDER_MODEL=my-model\nQUOTED=\'x y\'\nnoequals\n=novalue\nEMPTY=\n',
+        encoding="utf-8",
+    )
+    assert dotenv_values([env]) == {"FIREWORKS_API_KEY": "fw-abc", "OUTRIDER_MODEL": "my-model", "QUOTED": "x y"}
+
+
+def test_dotenv_values_first_file_wins_and_missing_files_ignored(tmp_path):
+    a = tmp_path / "a.env"
+    b = tmp_path / "b.env"
+    a.write_text("K=first\nONLY_A=1\n", encoding="utf-8")
+    b.write_text("K=second\nONLY_B=2\n", encoding="utf-8")
+    assert dotenv_values([tmp_path / "missing.env", a, b]) == {"K": "first", "ONLY_A": "1", "ONLY_B": "2"}
+
+
+def test_dotenv_values_empty_when_no_files():
+    assert dotenv_values([]) == {}
+
+
+def test_client_reads_key_from_cwd_dotenv(tmp_path, monkeypatch):
+    monkeypatch.delenv("FIREWORKS_API_KEY", raising=False)
+    monkeypatch.delenv("OUTRIDER_MODEL", raising=False)
+    monkeypatch.delenv("FIREWORKS_BASE_URL", raising=False)
+    (tmp_path / ".env").write_text('FIREWORKS_API_KEY="fw-from-dotenv"\nOUTRIDER_MODEL=dotenv-model\nFIREWORKS_BASE_URL=https://env.test/v1\n', encoding="utf-8")
+    client = FireworksClient()
+    assert client.api_key == "fw-from-dotenv"
+    assert client.model == "dotenv-model"
+    assert client.base_url == "https://env.test/v1"
+
+
+def test_client_reads_key_from_repo_dotenv(tmp_path, monkeypatch):
+    monkeypatch.delenv("FIREWORKS_API_KEY", raising=False)
+    repo = tmp_path / "repo-root"
+    repo.mkdir()
+    (repo / ".env").write_text("FIREWORKS_API_KEY=fw-repo\n", encoding="utf-8")
+    monkeypatch.setattr("outrider.fireworks.REPO_ROOT", repo)
+    assert FireworksClient().api_key == "fw-repo"
+
+
+def test_real_env_beats_dotenv(tmp_path, monkeypatch):
+    (tmp_path / ".env").write_text("FIREWORKS_API_KEY=fw-dotenv\nOUTRIDER_MODEL=dotenv-model\n", encoding="utf-8")
+    monkeypatch.setenv("FIREWORKS_API_KEY", "fw-env")
+    monkeypatch.setenv("OUTRIDER_MODEL", "env-model")
+    client = FireworksClient()
+    assert client.api_key == "fw-env"
+    assert client.model == "env-model"
+
+
+def test_explicit_argument_beats_env_and_dotenv(tmp_path, monkeypatch):
+    (tmp_path / ".env").write_text("FIREWORKS_API_KEY=fw-dotenv\nOUTRIDER_MODEL=dotenv-model\n", encoding="utf-8")
+    monkeypatch.setenv("FIREWORKS_API_KEY", "fw-env")
+    monkeypatch.setenv("OUTRIDER_MODEL", "env-model")
+    client = FireworksClient(api_key="fw-arg", model="arg-model")
+    assert client.api_key == "fw-arg"
+    assert client.model == "arg-model"
+
+
+def test_dotenv_without_key_leaves_api_key_empty(tmp_path, monkeypatch):
+    monkeypatch.delenv("FIREWORKS_API_KEY", raising=False)
+    (tmp_path / ".env").write_text("OUTRIDER_MODEL=m\n", encoding="utf-8")
+    assert FireworksClient().api_key == ""
 
 
 # --- request / response over a fake transport --------------------------------

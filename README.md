@@ -23,7 +23,7 @@ Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fi
 | Every scout claim is checked mechanically: quoted lines must match, symbols must exist in the file, repro commands must be test commands with no shell operators and must actually fail. Unverified claims are dropped | [tests/test_scout.py](tests/test_scout.py) · [outrider/scout.py](outrider/scout.py) |
 | The scout's Fireworks client: request shape, response parsing, HTTP/network/timeout errors, and the API key is scrubbed from every error message | [tests/test_fireworks.py](tests/test_fireworks.py) · [outrider/fireworks.py](outrider/fireworks.py) |
 | MCP tool `outrider_brief` (stdio JSON-RPC) and the Claude Code `UserPromptSubmit` hook, which never blocks a prompt | [tests/test_mcp_hook.py](tests/test_mcp_hook.py) · [outrider/mcp_server.py](outrider/mcp_server.py) · [outrider/hook.py](outrider/hook.py) |
-| 486 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
+| 494 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
 | Security scanning on every push | [CodeQL workflow](.github/workflows/codeql.yml) |
 
 Live demo and demo video: coming before submission (Dec 20).
@@ -49,13 +49,13 @@ Next: the before/after eval (cheap model with vs without a briefing on a seeded 
 pip install -e ".[dev]"
 outrider map            # build the heat map from local transcripts and open it
 outrider map --no-open  # write .outrider/map.html without opening a browser
-export FIREWORKS_API_KEY=...   # never commit this
+export FIREWORKS_API_KEY=...   # or put FIREWORKS_API_KEY=... in .env (gitignored)
 outrider brief "fix the rounding bug in app/calc.py"   # scout a task (model: auto by default)
 outrider brief "..." --model deepseek-v4p1-flash-1214-ultrafast --json
 pytest                  # run the tests
 ```
 
-`map` and the transcript parsing stay entirely local. `brief` (and the hook / MCP tool) send the task and the files the scout reads to Fireworks. The model is `OUTRIDER_MODEL` or `--model`, defaulting to `auto` (Nexus Auto); pin an ultra-fast id if you want one model.
+The key is read from `FIREWORKS_API_KEY` (environment, or a gitignored `.env` in the current directory or repo root; the environment wins). `map` and the transcript parsing stay entirely local. `brief` (and the hook / MCP tool) send the task and the files the scout reads to Fireworks. The model is `OUTRIDER_MODEL` or `--model`, defaulting to `auto` (Nexus Auto); pin an ultra-fast id if you want one model.
 
 ### Plug it into your agent
 

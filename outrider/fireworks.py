@@ -14,7 +14,9 @@ import json
 import os
 import urllib.error
 import urllib.request
+from collections.abc import Iterable
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 DEFAULT_BASE_URL = "https://api.fireworks.ai/inference/v1"
@@ -22,6 +24,33 @@ DEFAULT_MODEL = "auto"
 API_KEY_ENV = "FIREWORKS_API_KEY"
 MODEL_ENV = "OUTRIDER_MODEL"
 BASE_URL_ENV = "FIREWORKS_BASE_URL"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def dotenv_values(paths: Iterable[Path] | None = None) -> dict[str, str]:
+    """Read ``KEY=VALUE`` lines from ``.env`` files without touching ``os.environ``.
+
+    Looks in the current directory first, then the Outrider repo root. Blank
+    lines, ``#`` comments and lines without ``=`` are ignored; surrounding
+    quotes are stripped. The first file to define a key wins.
+    """
+    candidates = list(paths) if paths is not None else [Path.cwd() / ".env", REPO_ROOT / ".env"]
+    values: dict[str, str] = {}
+    for candidate in candidates:
+        try:
+            text = candidate.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for line in text.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key and value and key not in values:
+                values[key] = value
+    return values
 
 
 class FireworksError(RuntimeError):
@@ -96,9 +125,12 @@ class FireworksClient:
         model: str | None = None,
         timeout: float = 90.0,
     ) -> None:
-        self.api_key = api_key if api_key is not None else os.environ.get(API_KEY_ENV, "")
-        self.base_url = (base_url or os.environ.get(BASE_URL_ENV) or DEFAULT_BASE_URL).rstrip("/")
-        self.model = model or os.environ.get(MODEL_ENV) or DEFAULT_MODEL
+        file_env = dotenv_values()
+        self.api_key = api_key if api_key is not None else (os.environ.get(API_KEY_ENV) or file_env.get(API_KEY_ENV, ""))
+        self.base_url = (
+            base_url or os.environ.get(BASE_URL_ENV) or file_env.get(BASE_URL_ENV) or DEFAULT_BASE_URL
+        ).rstrip("/")
+        self.model = model or os.environ.get(MODEL_ENV) or file_env.get(MODEL_ENV) or DEFAULT_MODEL
         self.timeout = timeout
 
     def chat(
