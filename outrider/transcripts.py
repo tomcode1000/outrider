@@ -37,6 +37,8 @@ EDIT_TOOLS = frozenset({"Edit", "Write", "MultiEdit", "NotebookEdit"})
 READ_TOOLS = frozenset({"Read", "NotebookRead"})
 #: Input keys that name a file path, in priority order.
 PATH_INPUT_KEYS = ("file_path", "notebook_path", "path")
+#: Input keys that name a file (not a directory).
+FILE_PATH_KEYS = ("file_path", "notebook_path")
 
 
 @dataclass(frozen=True)
@@ -63,6 +65,19 @@ class ToolCall:
         """Path arguments named by this call, exactly as the model wrote them."""
         found: list[str] = []
         for key in PATH_INPUT_KEYS:
+            value = self.input.get(key)
+            if isinstance(value, str) and value.strip():
+                found.append(value)
+        return found
+
+    def file_paths(self) -> list[str]:
+        """Path arguments that name a file (``file_path`` / ``notebook_path``).
+
+        The generic ``path`` key is left out: on search tools it is usually a
+        directory, not a file the agent worked on.
+        """
+        found: list[str] = []
+        for key in FILE_PATH_KEYS:
             value = self.input.get(key)
             if isinstance(value, str) and value.strip():
                 found.append(value)

@@ -74,6 +74,21 @@ def test_flatten_content(content, expected):
     assert _flatten_content(content) == expected
 
 
+def test_file_paths_excludes_generic_path_key():
+    from outrider.transcripts import ToolCall
+
+    call = ToolCall(id="x", name="Grep", input={"file_path": "a.py", "path": "src", "notebook_path": "n.ipynb"})
+    assert call.file_paths() == ["a.py", "n.ipynb"]
+    assert call.paths() == ["a.py", "n.ipynb", "src"]
+
+
+def test_file_paths_ignores_blank_and_non_string():
+    from outrider.transcripts import ToolCall
+
+    call = ToolCall(id="x", name="Edit", input={"file_path": " ", "notebook_path": None})
+    assert call.file_paths() == []
+
+
 def test_flatten_content_unicode_is_preserved():
     assert _flatten_content([{"type": "text", "text": "café — 日本語 🚀"}]) == "café — 日本語 🚀"
 
