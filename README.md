@@ -202,3 +202,7 @@ Every term is capped so one bad file cannot run away with the score:
 | Share of touching messages served by a non-fast model | 10% | 100% |
 
 Score 60 or more is **hard** (red), 30 or more **medium** (amber), below 30 **easy** (green). A file that was only read, with no errors, scores 0.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Bundled fonts (Inter, Manrope) are under the SIL Open Font License; licences are in `docs/assets/fonts/`.

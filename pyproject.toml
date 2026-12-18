@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Shows where AI coding agents struggle in your codebase, and sends an ultra-fast scout ahead of them there."
 readme = "README.md"
 requires-python = ">=3.11"
+license = { text = "MIT" }
 dependencies = []
 
 [project.optional-dependencies]
