@@ -14,6 +14,8 @@ from outrider.transcripts import (
     to_repo_relative,
 )
 
+PROJECTS = Path(__file__).parent / "fixtures" / "projects"
+
 
 def write_lines(tmp_path, lines, name="t.jsonl"):
     path = tmp_path / name
@@ -399,6 +401,77 @@ def test_unknown_record_types_are_ignored(tmp_path):
 def test_sidechain_user_record_does_not_break_results(tmp_path):
     path = write_records(tmp_path, [dict(tool_result("t1", "ok"), isSidechain=True)])
     assert parse_session(path).results["t1"].content == "ok"
+
+
+# --- quick cwd peek and repo filtering --------------------------------------
+
+
+def test_quick_cwd_reads_first_cwd(tmp_path):
+    from outrider.transcripts import quick_cwd
+
+    path = write_records(tmp_path, [{"type": "user", "cwd": "c:\\work\\demo"}, {"type": "user", "cwd": "c:/elsewhere"}])
+    assert quick_cwd(path) == "c:\\work\\demo"
+
+
+def test_quick_cwd_handles_escaped_quotes_and_unicode(tmp_path):
+    from outrider.transcripts import quick_cwd
+
+    path = write_records(tmp_path, [{"type": "user", "cwd": 'c:/work/"quoted"/données'}])
+    assert quick_cwd(path) == 'c:/work/"quoted"/données'
+
+
+def test_quick_cwd_none_when_missing_or_unreadable(tmp_path):
+    from outrider.transcripts import quick_cwd
+
+    assert quick_cwd(write_records(tmp_path, [{"type": "summary"}])) is None
+    assert quick_cwd(tmp_path / "missing.jsonl") is None
+
+
+def test_quick_cwd_none_when_cwd_is_beyond_first_chunk(tmp_path):
+    from outrider.transcripts import quick_cwd
+
+    big = "x" * 70_000
+    path = write_lines(tmp_path, [json.dumps({"type": "summary", "pad": big}), json.dumps({"type": "user", "cwd": "c:/work/demo"})])
+    assert quick_cwd(path) is None
+
+
+def test_load_sessions_skips_other_repos_without_full_parse(monkeypatch, tmp_path):
+    import outrider.transcripts as tr
+
+    other = write_records(tmp_path, [{"type": "user", "cwd": "c:/work/other"}], name="other.jsonl")
+    (tmp_path / "slug").mkdir()
+    other.rename(tmp_path / "slug" / "other.jsonl")
+    parsed = []
+    real = tr.parse_session
+
+    def spy(path):
+        parsed.append(Path(path).name)
+        return real(path)
+
+    monkeypatch.setattr(tr, "parse_session", spy)
+    assert tr.load_sessions(tmp_path, repo="c:/work/demo") == []
+    assert parsed == []
+
+
+def test_load_sessions_still_parses_files_without_early_cwd(monkeypatch, tmp_path):
+    import outrider.transcripts as tr
+
+    slug = tmp_path / "slug"
+    slug.mkdir()
+    big = "x" * 70_000
+    path = slug / "late.jsonl"
+    path.write_text(
+        "\n".join([json.dumps({"type": "summary", "pad": big}), json.dumps({"type": "user", "cwd": "c:/work/demo"})]) + "\n",
+        encoding="utf-8",
+    )
+    [session] = tr.load_sessions(tmp_path, repo="c:/work/demo")
+    assert session.cwd == "c:/work/demo"
+
+
+def test_load_sessions_keeps_matching_repo_after_peek(tmp_path):
+    from outrider.transcripts import load_sessions
+
+    assert [s.session_id for s in load_sessions(PROJECTS, repo="c:/work/demo")] == ["sess-a", "sess-c"]
 
 
 # --- path helpers, extra cases ----------------------------------------------

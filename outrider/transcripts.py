@@ -364,16 +364,45 @@ def session_matches_repo(session: Session, repo: str | Path) -> bool:
     return session.cwd is not None and is_within(session.cwd, repo)
 
 
+_QUICK_CWD_RE = re.compile(r'"cwd"\s*:\s*"((?:[^"\\]|\\.)*)"')
+
+
+def quick_cwd(path: str | Path) -> str | None:
+    """Peek at the start of a transcript for its first ``cwd``.
+
+    Returns ``None`` when the file cannot be read or no ``cwd`` appears in the
+    first 64 KiB (callers then fall back to a full parse).
+    """
+    try:
+        with Path(path).open("r", encoding="utf-8", errors="replace") as handle:
+            chunk = handle.read(65536)
+    except OSError:
+        return None
+    match = _QUICK_CWD_RE.search(chunk)
+    if not match:
+        return None
+    try:
+        value = json.loads('"' + match.group(1) + '"')
+    except json.JSONDecodeError:
+        return None
+    return value if isinstance(value, str) else None
+
+
 def load_sessions(
     projects_dir: str | Path | None = None, repo: str | Path | None = None
 ) -> list[Session]:
     """Parse every transcript, optionally keeping only sessions from ``repo``.
 
-    Files that cannot be opened are skipped; malformed lines inside a file are
-    counted on the returned session.
+    With ``repo`` set, files whose first ``cwd`` is already outside the repo
+    are skipped without a full parse. Files that cannot be opened are skipped;
+    malformed lines inside a file are counted on the returned session.
     """
     sessions: list[Session] = []
     for path in find_transcript_files(projects_dir):
+        if repo is not None:
+            peeked = quick_cwd(path)
+            if peeked is not None and not is_within(peeked, repo):
+                continue
         try:
             session = parse_session(path)
         except OSError:

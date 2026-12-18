@@ -65,6 +65,16 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Save the brief and the raw Fireworks request/response history (key scrubbed) as JSON in DIR",
     )
 
+    serve_cmd = sub.add_parser("serve", help="Serve the heat map and live scout UI on localhost")
+    serve_cmd.add_argument("--repo", default=".", help="Repository root (default: current directory)")
+    serve_cmd.add_argument(
+        "--projects-dir",
+        default=str(DEFAULT_PROJECTS_DIR),
+        help="Claude Code projects directory (default: ~/.claude/projects)",
+    )
+    serve_cmd.add_argument("--port", type=int, default=8765, help="Port on 127.0.0.1 (default: 8765)")
+    serve_cmd.add_argument("--no-open", action="store_true", help="Do not open the page in a browser")
+
     eval_cmd = sub.add_parser("eval", help="Run the before/after briefing eval")
     eval_cmd.add_argument("--fixture", default="evals/fixture")
     eval_cmd.add_argument("--tasks", default="evals/tasks.json")
@@ -224,6 +234,32 @@ def save_run_record(brief: Any, history: list[dict[str, Any]], api_key: str | No
     return path
 
 
+def cmd_serve(repo: str, projects_dir: str, port: int = 8765, open_browser: bool = True, brief_fn: Any = None) -> int:
+    from .server import create_server
+
+    repo_root = _repo_root(repo)
+    try:
+        server = create_server(repo_root, projects_dir, port, brief_fn=brief_fn)
+    except OSError as exc:
+        print(f"outrider serve: could not listen on 127.0.0.1:{port}: {exc}", file=sys.stderr)
+        return 1
+    host, actual_port = server.server_address[:2]
+    url = f"http://{host}:{actual_port}/"
+    print(f"Outrider is serving {repo_root}")
+    print(f"open: {url}")
+    print("Ctrl+C to stop.")
+    sys.stdout.flush()
+    if open_browser:
+        webbrowser.open(url)
+    try:
+        server.serve_forever(poll_interval=0.2)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
 def cmd_mcp() -> int:
     from . import mcp_server
 
@@ -263,6 +299,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.report:
             forwarded += ["--report", args.report]
         return evaluate.main(forwarded)
+    if args.command == "serve":
+        return cmd_serve(args.repo, args.projects_dir, port=args.port, open_browser=not args.no_open)
     if args.command == "mcp":
         return cmd_mcp()
     if args.command == "hook":

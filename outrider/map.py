@@ -151,7 +151,7 @@ _TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
 <title>Outrider map</title>
 <style>
   :root {
@@ -187,6 +187,20 @@ _TEMPLATE = """<!DOCTYPE html>
   .legend { display: flex; gap: 12px; padding: 0 20px 16px; color: var(--muted); }
   .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
   .legend .hard::before { background: var(--hard); } .legend .medium::before { background: var(--medium); } .legend .easy::before { background: var(--easy); }
+  #scout { margin: 0 20px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  #scout h2 { margin: 0 0 4px; font-size: 15px; }
+  #scout h3 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  #scout-form { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+  #scout-task { flex: 1; min-height: 42px; resize: vertical; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; }
+  #scout-run { background: var(--accent); color: #0b1220; border: 0; border-radius: 6px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  #scout-run:disabled { opacity: .6; cursor: progress; }
+  #scout-result { margin-top: 12px; }
+  #scout-verified li, #scout-dropped li { margin: 4px 0; word-break: break-word; }
+  #scout-verified li::marker { color: var(--easy); }
+  #scout-dropped li::marker { color: var(--hard); }
+  #scout-markdown { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 12px; }
+  .note { color: var(--muted); }
+  .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--easy); margin-right: 6px; }
 </style>
 </head>
 <body>
@@ -201,6 +215,23 @@ _TEMPLATE = """<!DOCTYPE html>
   </aside>
 </main>
 <div class="legend"><span class="hard">hard</span><span class="medium">medium</span><span class="easy">easy</span></div>
+<section id="scout" hidden>
+  <h2>Scout a task</h2>
+  <p class="hint">An ultra-fast model explores the repo for your task, drafts claims, and Outrider keeps only the claims that verify mechanically. Unverified claims are dropped.</p>
+  <form id="scout-form">
+    <textarea id="scout-task" rows="2" placeholder="e.g. Fix the rounding bug in ledger/rounding.py"></textarea>
+    <button type="submit" id="scout-run">Brief me</button>
+  </form>
+  <p id="scout-status" class="hint"></p>
+  <div id="scout-result" hidden>
+    <div id="scout-meta"></div>
+    <h3>Verified claims</h3>
+    <ul id="scout-verified"></ul>
+    <h3 id="scout-dropped-title">Dropped (did not verify)</h3>
+    <ul id="scout-dropped"></ul>
+    <details><summary>Raw briefing</summary><pre id="scout-markdown"></pre></details>
+  </div>
+</section>
 <script id="data" type="application/json">__OUTRIDER_DATA__</script>
 <script>
 (function () {
@@ -259,6 +290,56 @@ _TEMPLATE = """<!DOCTYPE html>
     tile.addEventListener("click", function () { show(file); });
     tree.appendChild(tile);
   });
+
+  // Live scout panel: only when the page is served by `outrider serve`.
+  var scout = document.getElementById("scout");
+  if (data.live) {
+    scout.hidden = false;
+    var form = document.getElementById("scout-form");
+    var taskBox = document.getElementById("scout-task");
+    var runBtn = document.getElementById("scout-run");
+    var status = document.getElementById("scout-status");
+    var result = document.getElementById("scout-result");
+    var claimLine = function (claim) {
+      if (claim.kind === "fact") return claim.path + ":" + claim.line + " - " + claim.quote + (claim.note ? " (" + claim.note + ")" : "");
+      if (claim.kind === "symbol") return claim.name + " in " + claim.path + (claim.note ? " (" + claim.note + ")" : "");
+      if (claim.kind === "repro") return claim.command + " - " + claim.reason + (claim.note ? " (" + claim.note + ")" : "");
+      return (claim.kind || "?") + ": " + claim.reason;
+    };
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var task = taskBox.value.trim();
+      if (!task) { status.textContent = "Type a task first."; return; }
+      runBtn.disabled = true;
+      result.hidden = true;
+      status.textContent = "Scout is exploring the repo ...";
+      fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: task }) })
+        .then(function (resp) { return resp.json().then(function (body) { return { ok: resp.ok, body: body }; }); })
+        .then(function (res) {
+          if (!res.ok) { throw new Error(res.body.error || ("HTTP " + res.status)); }
+          var brief = res.body.brief;
+          document.getElementById("scout-meta").textContent =
+            "Scout model: " + (brief.model || "unknown") + " | steps: " + brief.steps + " | claims: " + brief.claims.length +
+            " submitted, " + brief.verified + " verified, " + brief.dropped + " dropped" + (brief.error ? " | note: " + brief.error : "");
+          var verified = document.getElementById("scout-verified");
+          var dropped = document.getElementById("scout-dropped");
+          verified.textContent = "";
+          dropped.textContent = "";
+          brief.claims.forEach(function (claim) {
+            var li = document.createElement("li");
+            li.textContent = claimLine(claim);
+            (claim.verified ? verified : dropped).appendChild(li);
+          });
+          if (!brief.verified) { var none = document.createElement("li"); none.className = "note"; none.textContent = "none verified"; verified.appendChild(none); }
+          if (!brief.dropped) { var none2 = document.createElement("li"); none2.className = "note"; none2.textContent = "none"; dropped.appendChild(none2); }
+          document.getElementById("scout-markdown").textContent = res.body.markdown;
+          result.hidden = false;
+          status.textContent = "";
+        })
+        .catch(function (err) { status.textContent = "Scout failed: " + err.message; })
+        .then(function () { runBtn.disabled = false; });
+    });
+  }
 })();
 </script>
 </body>
