@@ -217,6 +217,17 @@ def cmd_brief(
     return 0
 
 
+def scrub_local_paths(text: str, repo: str | None) -> str:
+    """Replace the repo root and the home directory (in every JSON spelling) with placeholders."""
+    for placeholder, raw in (("<repo>", repo), ("<home>", str(Path.home()))):
+        if not raw:
+            continue
+        spellings = {raw, raw.replace("\\", "/"), raw.replace("\\", "\\\\")}
+        for spelling in sorted(spellings, key=len, reverse=True):
+            text = text.replace(spelling, placeholder)
+    return text
+
+
 def save_run_record(brief: Any, history: list[dict[str, Any]], api_key: str | None, directory: str) -> Path:
     """Write a dated, scrubbed JSON record of one scout run."""
     from .fireworks import scrub
@@ -230,6 +241,7 @@ def save_run_record(brief: Any, history: list[dict[str, Any]], api_key: str | No
         "api_calls": history,
     }
     text = scrub(json.dumps(record, indent=2, ensure_ascii=False), api_key)
+    text = scrub_local_paths(text, brief.repo)
     out_dir = Path(directory)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{stamp}-brief.json"

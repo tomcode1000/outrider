@@ -1,10 +1,10 @@
 {
   "generated_at": "2026-12-18T124539Z",
   "task": "Add a test for the repo path fallback in outrider/cli.py",
-  "repo": "C:\\Users\\user\\OneDrive\\Documents\\coding projects\\terrain",
+  "repo": "<repo>",
   "brief": {
     "task": "Add a test for the repo path fallback in outrider/cli.py",
-    "repo": "C:\\Users\\user\\OneDrive\\Documents\\coding projects\\terrain",
+    "repo": "<repo>",
     "model": "deepseek-v4p1-flash-1214-ultrafast",
     "steps": 6,
     "verified": 9,

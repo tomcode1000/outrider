@@ -351,3 +351,15 @@ def test_mcp_and_hook_help_available(capsys):
     with pytest.raises(SystemExit) as exc:
         main(["hook", "--help"])
     assert exc.value.code == 0
+
+
+def test_scrub_local_paths_replaces_repo_and_home():
+    from outrider.cli import scrub_local_paths
+
+    home = str(Path.home())
+    repo = home + "\\proj\\repo" if "\\" in home else home + "/proj/repo"
+    raw = json.dumps({"repo": repo, "other": home + "/x", "plain": repo.replace("\\", "/")})
+    out = scrub_local_paths(raw, repo)
+    assert home not in out and home.replace("\\", "\\\\") not in out
+    assert "<repo>" in out and "<home>" in out
+    assert scrub_local_paths("nothing here", None) == "nothing here"

@@ -213,7 +213,7 @@ def test_demo_map_is_static_and_labelled():
 def test_demo_assets_contain_no_private_data():
     for path in (DEMO, SVG):
         text = path.read_text(encoding="utf-8")
-        for secret in ("user", "OneDrive", "fw_"):
+        for secret in (Path.home().name, str(Path.home()), "fw_"):
             assert secret not in text, f"{secret} leaked into {path.name}"
     html = DEMO.read_text(encoding="utf-8")
     data_block = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1)
@@ -366,3 +366,11 @@ def test_docs_and_readme_explain_local_app_vs_example():
     assert "The website can never show your figures" in docs
     assert "Your app vs the example map." in readme
     assert "Your own figures only ever appear in the app on your machine" in readme
+
+
+def test_run_records_contain_no_local_paths():
+    home = Path.home()
+    for record in (DOCS / "runs").glob("*.json"):
+        text = record.read_text(encoding="utf-8")
+        assert str(home) not in text and str(home).replace("\\", "\\\\") not in text, record.name
+        assert str(ROOT) not in text and str(ROOT).replace("\\", "\\\\") not in text, record.name

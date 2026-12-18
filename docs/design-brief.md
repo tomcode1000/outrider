@@ -17,7 +17,7 @@
 1. **Local app screen — "Map"** (desktop 1440×900 + mobile 390×844): the main product screen.
 2. **Local app screen — "Scout a task"** with three states: idle, running ("Scout is exploring the repo…"), result (verified claims vs dropped claims).
 3. **Landing page** (desktop 1440 + mobile 390), using the existing copy in `docs/index.html`.
-4. **Brand assets:** wordmark "Outrider", favicon (32×32), social preview 1280×642, video thumbnail 1280×720.
+4. **Brand assets:** wordmark "Outrider", favicon (32×32), social preview 1280×644, video thumbnail 1280×720.
 5. **Component sheet** in Figma: colours, type, tiles, pills, bars, buttons, inputs, claim list items, cards, stat tiles, legend.
 
 Export: PNG at 2x for landing/social/thumbnail, SVG for wordmark/favicon, and keep a clean Figma file with named layers and auto-layout.
@@ -114,14 +114,14 @@ Sections already written: sticky-lite header with nav → hero (H1 + lead + 3 bu
 
 ### C. Social / video assets
 
-- **Social preview 1280×642:** dark background, wordmark, one-line pitch ("See where your agents struggle. Send a scout ahead."), a small treemap cluster with one red tile, muted footer "Built with Fireworks Nexus".
+- **Social preview 1280×644:** dark background, wordmark, one-line pitch ("See where your agents struggle. Send a scout ahead."), a small treemap cluster with one red tile, muted footer "Built with Fireworks Nexus".
 - **Video thumbnail 1280×720:** same system, big title "Outrider", subtitle "Checked briefings before your agent starts".
 
 ---
 
 ## 5. Content rules
 
-- Copy comes from `docs/index.html` and `docs/branding.txt`; keep numbers exact (9/9 verified, −23% / −16% steps, 6/8 → 7/8, 642 tests).
+- Copy comes from `docs/index.html` and `docs/branding.txt`; keep numbers exact (9/9 verified, −23% / −16% steps, 6/8 → 7/8, 644 tests).
 - Always show the **verified vs dropped** contrast with reasons — it is the trust story.
 - Do not add login, pricing, testimonials, or "trusted by" logos — the product has none of those.
 - Never describe the map as judging Nexus; it shows where tasks were hard in the codebase.
