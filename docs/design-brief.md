@@ -121,7 +121,7 @@ Sections already written: sticky-lite header with nav → hero (H1 + lead + 3 bu
 
 ## 5. Content rules
 
-- Copy comes from `docs/index.html` and `docs/branding.txt`; keep numbers exact (9/9 verified, −23% / −16% steps, 6/8 → 7/8, 636 tests).
+- Copy comes from `docs/index.html` and `docs/branding.txt`; keep numbers exact (9/9 verified, −23% / −16% steps, 6/8 → 7/8, 637 tests).
 - Always show the **verified vs dropped** contrast with reasons — it is the trust story.
 - Do not add login, pricing, testimonials, or "trusted by" logos — the product has none of those.
 - Never describe the map as judging Nexus; it shows where tasks were hard in the codebase.

@@ -12,10 +12,11 @@
   <div class="wrap">
     <a class="brand" href="#top"><span class="mark" aria-hidden="true"><span class="g"></span><span class="s"></span><span class="r"></span><span class="b"></span></span>Outrider</a>
     <nav>
-      <a href="#how">Product</a>
+      <a href="#map">Product</a>
+      <a href="#how">How it works</a>
+      <a href="#evidence">Evidence</a>
       <a href="docs.html">Docs</a>
-      <a href="https://github.com/tomcode1000/outrider">GitHub</a>
-      <a class="btn primary small" href="#start">Get Started</a>
+      <a class="btn primary small" href="https://github.com/tomcode1000/outrider">View on GitHub</a>
     </nav>
   </div>
 </header>
@@ -23,14 +24,14 @@
 <main id="top">
   <div class="wrap hero">
     <div>
-      <h1>Outrider</h1>
-      <p class="tag">See where your agents struggle.<span>Send a scout ahead.</span></p>
+      <p class="eyebrow">Repository intelligence for AI coding agents</p>
+      <h1 class="tag">See where your agents struggle.<span>Send a scout ahead.</span></h1>
       <p class="lead">Outrider maps the files your coding agents keep struggling with, using Claude Code session logs already on your machine. Before the next task in a hard area, it sends an ultra-fast scout to build a briefing, and checks every claim before your agent sees it.</p>
       <div class="buttons">
-        <a class="btn primary" href="#start">Get Started <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn" href="docs.html">View Docs</a>
-        <a class="btn" href="demo/map.html">Explore the map</a>
+        <a class="btn primary" href="demo/map.html">Explore the map <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn" href="docs.html">Read the docs</a>
       </div>
+      <ul class="trust"><li>Local-first</li><li>Built from existing session logs</li><li>Checked claims</li><li>No account or database</li></ul>
       <div class="built"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Built with Fireworks Nexus</div>
     </div>
     <a class="window" href="demo/map.html" aria-label="Open the demo map">
@@ -49,29 +50,52 @@
     </a>
   </div>
 
+  <section class="block" id="problem">
+    <div class="wrap">
+      <p class="eyebrow">The problem</p>
+      <h2>Your agents don't struggle everywhere. They struggle somewhere.</h2>
+      <p class="subtitle">A few files collect retries, failed tests and repeated edits. Each session shows only its own work. Outrider connects the trail so you can see the hard parts of the repo.</p>
+    </div>
+  </section>
+
+  <section class="block" id="map">
+    <div class="wrap">
+      <p class="eyebrow">See where</p>
+      <h2>A heat map backed by the session trail.</h2>
+      <p class="subtitle">Find the files that cost agents the most effort. Open any file to inspect the edits, errors, failed tests, sessions and model mix behind its score.</p>
+      <div class="cards4">
+        <div class="card"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><h3>Edits and re-edits</h3><p>Files the agent kept changing.</p></div>
+        <div class="card"><svg class="i" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><h3>Errors and failed tests</h3><p>Tool calls that failed and test runs that failed after an edit.</p></div>
+        <div class="card"><svg class="i" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg><h3>Sessions</h3><p>Files agents came back to across sessions.</p></div>
+        <div class="card"><svg class="i" viewBox="0 0 24 24"><path d="M6 20v-6M12 20V10M18 20V4"/></svg><h3>Model mix</h3><p>Fast versus strong models in the messages touching the file.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="block" id="how">
     <div class="wrap">
-      <h2>How It Works</h2>
-      <p class="subtitle">From the logs you already have to a checked briefing.</p>
+      <p class="eyebrow">How it works</p>
+      <h2>The agent leaves a trail. The map makes patterns visible. The scout checks the ground ahead.</h2>
+      <p class="subtitle">Session trail → file map → verified scout brief → next session. The developer stays in control.</p>
       <div class="steps">
         <div class="step">
           <span class="num">1</span>
-          <h3>Map Your Repository</h3>
-          <p>Outrider reads your local Claude Code session logs and scores every file the agent touched.</p>
+          <h3>The agent leaves a trail</h3>
+          <p>Claude Code already saves every tool call, error and the model Nexus routed each turn. Nothing new to record.</p>
           <div class="art"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
         </div>
         <svg class="i arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         <div class="step">
           <span class="num">2</span>
-          <h3>Identify Pain Points</h3>
-          <p>See the hard files and the evidence behind them: failed tests, tool errors, re-edits and revisits.</p>
+          <h3>The map makes patterns visible</h3>
+          <p>Outrider scores every file the agent touched and shows the hard, medium and easy parts of the repo.</p>
           <div class="art"><svg class="i" viewBox="0 0 24 24"><path d="M6 20v-6M12 20V10M18 20V4"/></svg></div>
         </div>
         <svg class="i arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         <div class="step">
           <span class="num">3</span>
-          <h3>Send a Scout Brief</h3>
-          <p>Before a task in a hot area, an ultra-fast model explores the repo. Only claims that verify reach your agent.</p>
+          <h3>The scout checks the ground ahead</h3>
+          <p>Before the next task in a hot area, a checked briefing reaches your agent. After the task, the new session sharpens the map.</p>
           <div class="art ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
         </div>
       </div>
@@ -80,8 +104,9 @@
 
   <section class="block" id="scout">
     <div class="wrap">
-      <h2>A Briefing That Proves Itself</h2>
-      <p class="subtitle">Every fact, symbol and failing test is checked. Anything that does not check out is dropped, with the reason.</p>
+      <p class="eyebrow">Scout ahead</p>
+      <h2>A briefing that has to prove itself.</h2>
+      <p class="subtitle">Before work starts in a hot area, an ultra-fast model explores the repo. Outrider checks each proposed fact, symbol and reproduction command. Unverified claims are dropped, with the reason shown.</p>
       <div class="results">
         <div class="rcard ok">
           <div class="rhead"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Verified Claims<span class="count">9</span></div>
@@ -104,22 +129,24 @@
 
   <section class="block" id="evidence">
     <div class="wrap">
-      <h2>What We Measured</h2>
-      <p class="subtitle">Real runs, small samples, raw records linked.</p>
+      <p class="eyebrow">Measured in our seeded evaluations</p>
+      <h2>Show the work. State the limits.</h2>
+      <p class="subtitle">Sample sizes sit beside every number; every number links to its raw record.</p>
       <div class="stats">
         <div class="stat ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><b>6/8 → 7/8</b><span class="t">Hard tasks passed</span><span class="s">weaker fixer (glm-flash-latest) with the same briefings, n = 8</span></div>
         <div class="stat"><svg class="i" viewBox="0 0 24 24"><path d="M6 20v-6M12 20V10M18 20V4"/></svg><b>−16%</b><span class="t">Fewer steps</span><span class="s">hard set, ultra-fast fixer: 6.12 → 5.12, n = 8</span></div>
         <div class="stat warn"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><b>−23%</b><span class="t">Fewer steps</span><span class="s">easy set, ultra-fast fixer: 6.0 → 4.6, n = 10</span></div>
         <div class="stat ok"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><b>9 / 9</b><span class="t">Claims verified</span><span class="s">live brief via Nexus Auto: 9 verified, 0 dropped</span></div>
       </div>
-      <p class="fine">Pass rates were equal for the ultra-fast fixer (10/10 easy, 7/8 hard); the step reductions are the effect there. One run per condition on seeded repositories, so these are measurements, not guarantees. Reports: <a href="runs/eval-hard-glm-flash-2026-12-18.md">weaker fixer</a> · <a href="runs/eval-hard-2026-12-18.md">hard set</a> · <a href="runs/eval-2026-12-18.md">easy set</a>. 636 automated tests run in CI on Linux and Windows.</p>
+      <p class="fine">Pass rates were equal for the ultra-fast fixer (10/10 easy, 7/8 hard); the step reductions are the effect there. One run per condition on seeded repositories, so these are measurements, not guarantees. Reports: <a href="runs/eval-hard-glm-flash-2026-12-18.md">weaker fixer</a> · <a href="runs/eval-hard-2026-12-18.md">hard set</a> · <a href="runs/eval-2026-12-18.md">easy set</a>. 637 automated tests run in CI on Linux and Windows.</p>
     </div>
   </section>
 
   <section class="block" id="delivery">
     <div class="wrap">
-      <h2>Where the Briefing Goes</h2>
-      <p class="subtitle">The scout reaches your agent where it already works.</p>
+      <p class="eyebrow">Delivery</p>
+      <h2>The briefing goes where your agent already works.</h2>
+      <p class="subtitle">Claude Code hook, MCP tool, CLI, or the local Scout a Task box.</p>
       <div class="cards4">
         <div class="card"><svg class="i" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg><h3>Claude Code Hook</h3><p>Runs when a prompt names a hard or medium file; silent otherwise; never blocks a prompt.</p></div>
         <div class="card"><svg class="i" viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg><h3>MCP Tool</h3><p><code>outrider_brief</code>, which the agent can call itself.</p></div>
@@ -131,8 +158,9 @@
 
   <section class="block" id="start">
     <div class="wrap">
-      <h2>Run It Locally</h2>
-      <p class="subtitle">Python 3.11 or newer. Your repo stays on your machine; the only thing that leaves is the scout's request to Fireworks.</p>
+      <p class="eyebrow">Local-first</p>
+      <h2>Your repo stays on your machine.</h2>
+      <p class="subtitle">Outrider reads local Claude Code logs and runs as a local web app. The only thing that leaves is the scout's request to Fireworks. Python 3.11 or newer.</p>
       <div class="run">
         <div>
           <pre><span class="c"># install</span>
@@ -156,6 +184,12 @@ open: <span class="url">http://127.0.0.1:8765/</span>
 Ctrl+C to stop.</pre>
         </div>
       </div>
+    </div>
+  </section>
+  <section class="block closing">
+    <div class="wrap">
+      <h2>Give the next task a better starting point.</h2>
+      <div class="buttons"><a class="btn primary" href="demo/map.html">Explore the map <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="docs.html">Read the docs</a></div>
     </div>
   </section>
 </main>

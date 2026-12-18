@@ -191,3 +191,13 @@ details.faq p { margin: 10px 0 0; }
   header.top nav a:not(.btn) { display: none; }
 }
 @media (max-width: 560px) { .stats, .cards4 { grid-template-columns: 1fr; } .window .body { grid-template-columns: 1fr; } .window .mini-side { display: none; } }
+
+/* brand copy elements */
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
+.hero h1.tag { font-size: clamp(38px, 5.2vw, 60px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 22px; }
+.trust { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; padding: 0; margin: 24px 0 0; color: var(--muted); font-size: 14px; }
+.trust li::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--easy); margin-right: 8px; vertical-align: middle; }
+.block h2 { max-width: 860px; }
+.closing { text-align: center; }
+.closing h2 { margin: 0 auto 26px; }
+.closing .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }

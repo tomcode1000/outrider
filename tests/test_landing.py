@@ -40,8 +40,26 @@ def test_landing_page_has_the_approved_pitch():
 
 def test_landing_page_sections():
     html = page()
-    for anchor in ['id="how"', 'id="scout"', 'id="evidence"', 'id="delivery"', 'id="start"']:
+    for anchor in ['id="problem"', 'id="map"', 'id="how"', 'id="scout"', 'id="evidence"', 'id="delivery"', 'id="start"']:
         assert anchor in html
+
+
+def test_landing_page_uses_the_approved_brand_copy():
+    html = page().replace("&#39;", "'")
+    for line in [
+        "Repository intelligence for AI coding agents",
+        "Outrider maps the files your coding agents keep struggling with, using Claude Code session logs already on your machine.",
+        "Local-first", "Built from existing session logs", "Checked claims", "No account or database",
+        "Your agents don't struggle everywhere. They struggle somewhere.",
+        "A heat map backed by the session trail.",
+        "A briefing that has to prove itself.",
+        "Unverified claims are dropped, with the reason shown.",
+        "Measured in our seeded evaluations",
+        "Your repo stays on your machine.",
+        "Give the next task a better starting point.",
+        "Explore the map", "Read the docs", "View on GitHub",
+    ]:
+        assert line in html, line
 
 
 def test_landing_page_relative_links_and_images_resolve():
