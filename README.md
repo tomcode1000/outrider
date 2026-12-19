@@ -15,6 +15,7 @@ Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fi
 
 - **What it does:** reads the Claude Code session logs already on your machine, maps every file by how much agents struggled there (red, amber, green), and before a task in a hard area sends an ultra-fast scout that hands your agent a short briefing. Every claim in the briefing is checked; anything unverified is dropped.
 - **Why it matters:** the agent starts at the right lines with checked facts instead of re-exploring the hardest parts of your repo.
+- **How it helps the agent after the red:** on a real trading-bot project, the map flagged `config.py` and `risk.py` red. For the next task there, the scout handed the agent 10 checked facts before its first step (where the cap must go, which orders to skip, which existing test a wrong default would break), the mistakes that made those files red. [See the example](#after-the-red-how-the-scout-helps-the-agent).
 - **Measured:** a weaker model passed **6/8 → 7/8** hard tasks with the same briefings; the ultra-fast model needed **16-23% fewer steps** (n = 8 and n = 10 tasks); a live brief through Nexus Auto verified **9 of 9** claims.
 - **Where it works:** in your agent (Claude Code hook, MCP tool `outrider_brief`), in the terminal (`outrider brief`), and in a local web app (`outrider serve`).
 - **Try it:** `python -m pip install -e .` then `python -m outrider serve` in a repo where you use Claude Code. Landing page: [docs/index.html](docs/index.html) · example map: [docs/demo/map.html](docs/demo/map.html) · docs: [docs/docs.html](docs/docs.html).
@@ -37,6 +38,7 @@ It is not a notes file: briefings are per-task and verified. It is not a router:
 | You can't see where agents keep struggling in your repo | A heat map of every file, with the evidence behind each score |
 | Each task in a hard area starts blind, and the agent re-explores | The agent starts with the exact lines, symbols and failing tests that matter |
 | Agents can act on guessed or stale context | Unverified claims are dropped before the agent sees them |
+| In a red file, the agent learns the traps by failing tests first | The agent starts with the traps already checked: the right place to change, what not to break |
 | Cheaper, faster models struggle most in the hard parts | A weaker model passed 6/8 → 7/8 hard tasks with the same briefings |
 | Nothing tells you where to add tests or refactor | Red files are your list of where to invest |
 
