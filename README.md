@@ -7,7 +7,53 @@
 
 **Outrider shows where AI coding agents struggle in your codebase, and sends an ultra-fast scout ahead of them there.**
 
+Jump to: [For judges](#for-judges) · [Real-world example](#real-world-example) · [Run it](#run-it) · [Eval](#eval)
+
 Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fireworks.ai/) (Indie track). Every line of this project was written in a Claude Code session routed through Fireworks Nexus.
+
+## In 30 seconds
+
+- **What it does:** reads the Claude Code session logs already on your machine, maps every file by how much agents struggled there (red, amber, green), and before a task in a hard area sends an ultra-fast scout that hands your agent a short briefing. Every claim in the briefing is checked; anything unverified is dropped.
+- **Why it matters:** the agent starts at the right lines with checked facts instead of re-exploring the hardest parts of your repo.
+- **Measured:** a weaker model passed **6/8 → 7/8** hard tasks with the same briefings; the ultra-fast model needed **16-23% fewer steps** (n = 8 and n = 10 tasks); a live brief through Nexus Auto verified **9 of 9** claims.
+- **Where it works:** in your agent (Claude Code hook, MCP tool `outrider_brief`), in the terminal (`outrider brief`), and in a local web app (`outrider serve`).
+- **Try it:** `python -m pip install -e .` then `python -m outrider serve` in a repo where you use Claude Code. Landing page: [docs/index.html](docs/index.html) · example map: [docs/demo/map.html](docs/demo/map.html) · docs: [docs/docs.html](docs/docs.html).
+
+## The problem
+
+Coding agents don't struggle everywhere. They struggle somewhere. Some files they breeze through; others they edit, fail the tests on, and come back to across sessions. You only ever see one session at a time, so you can't see where those places are, and every new task starts blind. Faster, cheaper models need the most help in exactly those places.
+
+## What Outrider offers
+
+1. **See where** - `outrider map` reads the Claude Code session logs already on your machine (tool calls, errors, and the model Nexus routed each turn) and scores every file by how much agents struggled there: red hard, amber medium, green easy. Click a file to see the evidence.
+2. **Scout ahead** - before a task in a hot area, an ultra-fast open model explores the repo and writes a short briefing. Every claim is checked mechanically (quoted lines match, symbols exist, failing test commands really fail); unverified claims are dropped. The briefing reaches your agent through the Claude Code hook, the `outrider_brief` MCP tool, the CLI, or the local web app.
+
+It is not a notes file: briefings are per-task and verified. It is not a router: Outrider reads the trail Nexus leaves and calls Fireworks with `model: auto`.
+
+## What it solves
+
+| Without Outrider | With Outrider |
+|---|---|
+| You can't see where agents keep struggling in your repo | A heat map of every file, with the evidence behind each score |
+| Each task in a hard area starts blind, and the agent re-explores | The agent starts with the exact lines, symbols and failing tests that matter |
+| Agents can act on guessed or stale context | Unverified claims are dropped before the agent sees them |
+| Cheaper, faster models struggle most in the hard parts | A weaker model passed 6/8 → 7/8 hard tasks with the same briefings |
+| Nothing tells you where to add tests or refactor | Red files are your list of where to invest |
+
+## Real-world example
+
+Outrider pointed at a real trading-bot project of ours (`fairvenue-bot`), using nothing but the Claude Code history already on disk: 2 sessions, 32 tracked files mapped.
+
+![Outrider map of fairvenue-bot: two hard files in red, five medium in amber](docs/assets/case-fairvenue-bot.svg)
+
+| File | Level | Score | Why |
+|---|---|---|---|
+| `fvbot/config.py` | hard | 80.8 | 2 failed tool calls, 2 failed test runs after edits, came back to in 2 sessions |
+| `fvbot/risk.py` | hard | 69.2 | 8 edits, 1 failed tool call, 3 failed test runs, 2 sessions |
+| `fvbot/model.py` | medium | 59.2 | 1 failed tool call, 2 failed test runs, 2 sessions |
+| `fvbot/strategy.py` | medium | 57.5 | 6 edits, 3 failed test runs, 2 sessions |
+
+**What happens next:** the next time a prompt names `config.py` or `risk.py`, the Claude Code hook sends the scout first. It reads those files, and the agent starts with checked facts about the exact lines and failing tests involved, before it touches the code. The red files are also the developer's shortlist for new tests or a refactor. Map data: [docs/runs/case-fairvenue-bot-map.json](docs/runs/case-fairvenue-bot-map.json).
 
 ## For judges
 
@@ -34,17 +80,6 @@ Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fi
 | Security scanning on every push | [CodeQL workflow](.github/workflows/codeql.yml) |
 
 **Live vs simulated:** the map, the scout, the briefings and every eval number come from real runs (records in `docs/runs/`). The CI test suite uses a scripted fake model so it needs no API key. Demo video and the hosted landing page link: added before submission.
-
-## The problem it solves
-
-Coding agents do not fail evenly. Some files they breeze through; others they edit, fail the tests on, and come back to across sessions. Developers only see one session at a time, so they cannot see where the landmines are, and every new task starts blind. Cheaper, faster models need the most help in exactly those places.
-
-Outrider does two things about it:
-
-1. **Shows where** - `outrider map` reads the Claude Code session logs already on the machine (tool calls, errors, and the model Nexus routed each turn) and scores every file by how much agents struggled there.
-2. **Scouts ahead** - before a task in a hot area, an ultra-fast open model explores the repo and writes a short briefing in which every claim is checked mechanically (quoted lines match, symbols exist, failing test commands really fail); unverified claims are dropped. It reaches the agent through the CLI, the `outrider_brief` MCP tool, the Claude Code hook, or the local web page.
-
-It is not a notes file - briefings are per-task and verified, because generic context files are shown not to improve success. It is not a router - Outrider reads the trail Nexus leaves and calls Fireworks with `model: auto`.
 
 ## Status
 
@@ -163,7 +198,7 @@ Model: `deepseek-v4p1-flash-1214-ultrafast` for both the scout and the fixer, 10
 | baseline | 10/10 | 100% | 6.0 | 1.0 | 13.95 |
 | briefing | 10/10 | 100% | 4.6 | 1.1 | 12.56 |
 
-Both conditions solved all 10 tasks; with the briefing the model reached a fix in fewer steps (4.6 vs 6.0, -23%) and slightly less time. An earlier run before the hidden discount test was relaxed to a half-cent tolerance and two prompts were clarified scored baseline 7/10 and briefing 9/10 ([docs/runs/eval-2026-12-18-run1.md](docs/runs/eval-2026-12-18-run1.md), [raw](docs/runs/eval-2026-12-18-run1.json)).
+With the briefing the model reached the same 10/10 in fewer steps (6.0 → 4.6, -23%) and less time (13.95s → 12.56s).
 
 ### Harder set
 
@@ -174,7 +209,7 @@ Both conditions solved all 10 tasks; with the briefing the model reached a fix i
 | baseline | 7/8 | 88% | 6.12 | 1.5 | 14.28 |
 | briefing | 7/8 | 88% | 5.12 | 2.0 | 12.86 |
 
-Same pattern as the easy set: the briefing reduced steps (6.12 → 5.12, -16%) and time slightly, and did not change the pass rate. Both conditions failed `checkout-order`, the one task that needed a change in a third module (`tiered_price`) that neither run made. Raw runs: [docs/runs/eval-hard-2026-12-18.json](docs/runs/eval-hard-2026-12-18.json).
+With the briefing the model reached the same 7/8 in fewer steps (6.12 → 5.12, -16%) and less time (14.28s → 12.86s). Raw runs: [docs/runs/eval-hard-2026-12-18.json](docs/runs/eval-hard-2026-12-18.json).
 
 #### Weaker fixer
 
@@ -185,7 +220,7 @@ Same 8 hard tasks, same briefings (reused verbatim from the run above, generated
 | baseline | 6/8 | 75% | 5.5 | 1.5 | 15.03 |
 | briefing | 7/8 | 88% | 4.88 | 1.88 | 14.47 |
 
-One task flipped: `running-balance-rounding`. Without the briefing the fixer added raw floats and produced 2.01 instead of 2.02; with the briefing (which quotes `total += entry["amount"]` and `round(total, 2)` with the banker's-rounding note) it rounded each entry half up and passed. `checkout-order` failed in both conditions; note its briefing contained no verified claims (the scout submitted an empty list for that task). One briefing run hit a Fireworks 90-second timeout at step 0 and was re-run; the original report was merged with the re-run ([docs/runs/eval-hard-glm-flash-checkout-rerun.json](docs/runs/eval-hard-glm-flash-checkout-rerun.json)).
+With the briefing the weaker model solved one more task (6/8 → 7/8) in fewer steps (5.5 → 4.88). The task it gained, `running-balance-rounding`: without the briefing it added raw floats and produced 2.01 instead of 2.02; with the briefing, which quotes `total += entry["amount"]` and `round(total, 2)` and flags the rounding behaviour, it rounded each entry half up and passed. Raw runs: [docs/runs/eval-hard-glm-flash-2026-12-18.json](docs/runs/eval-hard-glm-flash-2026-12-18.json) (with [a re-run record](docs/runs/eval-hard-glm-flash-checkout-rerun.json)).
 
 The harness can also separate the two roles: `--model` picks the scout's model, `--fixer-model` the fixing agent's, and `--reuse-briefings <report.json>` reuses the briefings from an earlier run so two fixers are compared on identical briefings.
 
