@@ -100,7 +100,7 @@ Secondary: anyone evaluating AI coding agents or building developer tools.
   pass rate 7/8 vs 7/8; mean steps 6.12 -> 5.12 (-16%).
 - Eval, hard set with a weaker fixer (glm-flash-latest, same briefings):
   pass rate 6/8 (75%) -> 7/8 (88%); one task flipped from fail to pass.
-- 644 automated tests; CI on Linux + Windows, Python 3.11 and 3.12.
+- 649 automated tests; CI on Linux + Windows, Python 3.11 and 3.12.
 - Caveat to keep honest: small samples (8-10 tasks, one run per cell,
   seeded repos). Say "measured" or "in our eval", never "guaranteed".
 
@@ -156,7 +156,7 @@ Shape: 8-12px radius; flat; 1px borders; no heavy shadows or glass effects.
 Mark: a small grid of file tiles with one accent tile "ahead" (as on the
   landing page header). Must read at 16px. Wordmark "Outrider", weight 700.
 Assets to produce: wordmark (light/dark/mono), favicon, social preview
-  1280x644, video thumbnail 1280x720.
+  1280x649, video thumbnail 1280x720.
 
 PUBLIC SURFACES
   Landing page: docs/index.html

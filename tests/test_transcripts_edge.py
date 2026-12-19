@@ -522,3 +522,61 @@ def test_to_repo_relative_git_bash_path_against_windows_repo():
 
 def test_to_repo_relative_empty_root_is_none():
     assert to_repo_relative("c:/work/demo/app.py", "") is None
+
+
+# --- sessions started in another folder --------------------------------------
+
+
+def _session_file(tmp_path, name, cwd, file_path):
+    slug = tmp_path / "slug"
+    slug.mkdir(exist_ok=True)
+    records = [
+        {"type": "assistant", "cwd": cwd, "message": {"id": "m1", "model": "flash-1", "content": [
+            {"type": "tool_use", "id": "e1", "name": "Edit", "input": {"file_path": file_path}}]}},
+        {"type": "user", "cwd": cwd, "message": {"content": [{"type": "tool_result", "tool_use_id": "e1", "content": "ok"}]}},
+    ]
+    path = slug / name
+    path.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
+    return path
+
+
+def test_session_started_elsewhere_counts_when_it_edits_the_repo(tmp_path):
+    from outrider.transcripts import load_sessions
+
+    _session_file(tmp_path, "a.jsonl", "c:/work/launcher", "c:/work/demo/app/calc.py")
+    [session] = load_sessions(tmp_path, repo="c:/work/demo")
+    assert session.cwd == "c:/work/launcher"
+
+
+def test_session_started_elsewhere_without_repo_files_is_excluded(tmp_path):
+    from outrider.transcripts import load_sessions
+
+    _session_file(tmp_path, "a.jsonl", "c:/work/launcher", "c:/work/other/main.py")
+    assert load_sessions(tmp_path, repo="c:/work/demo") == []
+
+
+def test_sibling_folder_with_shared_prefix_is_not_the_repo(tmp_path):
+    from outrider.transcripts import load_sessions
+
+    _session_file(tmp_path, "a.jsonl", "c:/work/launcher", "c:/work/demo2/app.py")
+    assert load_sessions(tmp_path, repo="c:/work/demo") == []
+
+
+def test_transcripts_not_mentioning_the_repo_are_not_parsed(tmp_path, monkeypatch):
+    import outrider.transcripts as tr
+
+    _session_file(tmp_path, "a.jsonl", "c:/work/launcher", "c:/work/other/main.py")
+    parsed = []
+    real = tr.parse_session
+    monkeypatch.setattr(tr, "parse_session", lambda p: parsed.append(p) or real(p))
+    assert tr.load_sessions(tmp_path, repo="c:/work/demo") == []
+    assert parsed == []
+
+
+def test_signals_from_a_session_started_elsewhere(tmp_path):
+    from outrider.signals import build_signals
+    from outrider.transcripts import load_sessions
+
+    _session_file(tmp_path, "a.jsonl", "c:/work/launcher", "c:/work/demo/app/calc.py")
+    sessions = load_sessions(tmp_path, repo="c:/work/demo")
+    assert list(build_signals(sessions, "c:/work/demo")) == ["app/calc.py"]

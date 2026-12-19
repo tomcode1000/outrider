@@ -364,6 +364,32 @@ def session_matches_repo(session: Session, repo: str | Path) -> bool:
     return session.cwd is not None and is_within(session.cwd, repo)
 
 
+def session_touches_repo(session: Session, repo: str | Path) -> bool:
+    """True when any tool call in the session names a file inside ``repo``.
+
+    Covers the common case of starting Claude Code in one folder and working
+    on a project in another.
+    """
+    for call in session.tool_calls:
+        for raw in call.file_paths():
+            text = raw.strip().strip('"').strip("'")
+            if is_within(text, repo):
+                return True
+    return False
+
+
+def _mentions_repo(path: str | Path, repo: str | Path) -> bool:
+    """Cheap pre-check: does the transcript text mention the repo folder name at all?"""
+    name = Path(normalize_path(repo)).name
+    if not name:
+        return True
+    try:
+        data = Path(path).read_bytes()
+    except OSError:
+        return False
+    return name.lower().encode("utf-8") in data.lower()
+
+
 _QUICK_CWD_RE = re.compile(r'"cwd"\s*:\s*"((?:[^"\\]|\\.)*)"')
 
 
@@ -393,21 +419,24 @@ def load_sessions(
 ) -> list[Session]:
     """Parse every transcript, optionally keeping only sessions from ``repo``.
 
-    With ``repo`` set, files whose first ``cwd`` is already outside the repo
-    are skipped without a full parse. Files that cannot be opened are skipped;
+    With ``repo`` set, a session counts if it started inside the repo or if
+    any of its tool calls edited or read a file inside it. Transcripts that
+    started elsewhere and never mention the repo folder are skipped without a
+    full parse. Files that cannot be opened are skipped;
     malformed lines inside a file are counted on the returned session.
     """
     sessions: list[Session] = []
     for path in find_transcript_files(projects_dir):
         if repo is not None:
             peeked = quick_cwd(path)
-            if peeked is not None and not is_within(peeked, repo):
+            started_elsewhere = peeked is not None and not is_within(peeked, repo)
+            if started_elsewhere and not _mentions_repo(path, repo):
                 continue
         try:
             session = parse_session(path)
         except OSError:
             continue
-        if repo is not None and not session_matches_repo(session, repo):
+        if repo is not None and not (session_matches_repo(session, repo) or session_touches_repo(session, repo)):
             continue
         sessions.append(session)
     return sessions
