@@ -1,0 +1,188 @@
+{
+  "generated_at": "2026-12-19T201332Z",
+  "task": "Add a max_order_notional setting to fvbot/config.py that caps the USDC value of a single order, load it from the JSON config like the other values, and enforce it in fvbot/risk.py",
+  "repo": "fairvenue-bot",
+  "note": "Brief and verified claims only. The 8 raw API calls are omitted because they contain the project's full source.",
+  "models": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "brief": {
+    "task": "Add a max_order_notional setting to fvbot/config.py that caps the USDC value of a single order, load it from the JSON config like the other values, and enforce it in fvbot/risk.py",
+    "repo": "fairvenue-bot",
+    "model": "deepseek-v4p1-flash-1214-ultrafast",
+    "steps": 8,
+    "verified": 10,
+    "dropped": 0,
+    "claims": [
+      {
+        "kind": "fact",
+        "path": "fvbot/config.py",
+        "line": 12,
+        "quote": "    max_position: Decimal = Decimal(\"0.010\")     # |BTC| cap before a side stops quoting",
+        "name": null,
+        "command": null,
+        "note": "Model for the new setting: a frozen-dataclass field with a Decimal default and an inline comment; add max_order_notional the same way (USDC, so Decimal).",
+        "verified": true,
+        "reason": "line 12 matches"
+      },
+      {
+        "kind": "fact",
+        "path": "fvbot/config.py",
+        "line": 60,
+        "quote": "                coerced[k] = Decimal(str(v))",
+        "name": null,
+        "command": null,
+        "note": "Config.load coerces by inspecting the *default's* type, so a Decimal default automatically accepts JSON strings or numbers; no loader change is needed for max_order_notional.",
+        "verified": true,
+        "reason": "line 60 matches"
+      },
+      {
+        "kind": "fact",
+        "path": "fvbot/config.py",
+        "line": 51,
+        "quote": "            raise ValueError(f\"unknown config keys: {sorted(unknown)}\")",
+        "name": null,
+        "command": null,
+        "note": "Config.load rejects unknown keys, so the field must exist on Config before it can appear in config.json; tests/test_sim_and_runner.py::test_config_load asserts this ValueError.",
+        "verified": true,
+        "reason": "line 51 matches"
+      },
+      {
+        "kind": "fact",
+        "path": "fvbot/risk.py",
+        "line": 133,
+        "quote": "def filter_actions(actions: list, state: State, cfg: Config) -> list:",
+        "name": null,
+        "command": null,
+        "note": "The single enforcement point for order-level caps; runner.py:145 calls it on every action list before sending. Add the notional cap here.",
+        "verified": true,
+        "reason": "line 133 matches"
+      },
+      {
+        "kind": "fact",
+        "path": "fvbot/risk.py",
+        "line": 142,
+        "quote": "            room = cfg.max_position - sign * state.position - resting",
+        "name": null,
+        "command": null,
+        "note": "Existing cap logic only runs for `isinstance(a, Place) and not a.reduce_only`; the notional clip must live in the same branch so reduce-only/unwind/flatten orders are never clipped.",
+        "verified": true,
+        "reason": "line 142 matches"
+      },
+      {
+        "kind": "fact",
+        "path": "fvbot/risk.py",
+        "line": 143,
+        "quote": "            qty = floor_to(min(a.quantity, room), state.step) if room > 0 else Decimal(0)",
+        "name": null,
+        "command": null,
+        "note": "Pattern to follow: clip quantity with floor_to(..., state.step) and `continue` (drop the order) when the result is below state.step.",
+        "verified": true,
+        "reason": "line 143 matches"
+      },
+      {
+        "kind": "fact",
+        "path": "fvbot/model.py",
+        "line": 76,
+        "quote": "class Place:",
+        "name": null,
+        "command": null,
+        "note": "Place is a frozen dataclass with side/price/quantity/tif/post_only/reduce_only/reason; notional = a.price * a.quantity, and clipping must use dataclasses.replace(a, quantity=...) like risk.py:147 does.",
+        "verified": true,
+        "reason": "line 76 matches"
+      },
+      {
+        "kind": "fact",
+        "path": "tests/test_risk.py",
+        "line": 124,
+        "quote": "    assert filter_actions([a], s, CFG) == [a]",
+        "name": null,
+        "command": null,
+        "note": "test_filter_always_allows_reduce_only: a reduce_only IOC of 0.010 BTC @ 60250 (~602 USDC) must pass untouched, so the notional cap must skip reduce_only orders.",
+        "verified": true,
+        "reason": "line 124 matches"
+      },
+      {
+        "kind": "fact",
+        "path": "tests/test_risk.py",
+        "line": 118,
+        "quote": "    assert filter_actions([a], s, CFG) == [a]",
+        "name": null,
+        "command": null,
+        "note": "test_filter_allows_reducing_side places 0.002 BTC @ 60250 (~120.5 USDC) with the default Config() and expects it unchanged; the new default max_order_notional must be above ~121 USDC or existing tests break.",
+        "verified": true,
+        "reason": "line 118 matches"
+      },
+      {
+        "kind": "fact",
+        "path": "config.json",
+        "line": 3,
+        "quote": "  \"max_position\": \"0.010\",",
+        "name": null,
+        "command": null,
+        "note": "The shipped JSON config lists Decimal values as strings; add max_order_notional here (as a string) next to max_position, otherwise the deployed config silently keeps the default.",
+        "verified": true,
+        "reason": "line 3 matches"
+      }
+    ],
+    "hot_files": [
+      {
+        "path": "fvbot/config.py",
+        "score": 80.8,
+        "level": "hard",
+        "edits": 4,
+        "tool_errors": 2,
+        "test_failures": 2
+      },
+      {
+        "path": "fvbot/risk.py",
+        "score": 69.2,
+        "level": "hard",
+        "edits": 8,
+        "tool_errors": 1,
+        "test_failures": 3
+      },
+      {
+        "path": "fvbot/model.py",
+        "score": 59.2,
+        "level": "medium",
+        "edits": 2,
+        "tool_errors": 1,
+        "test_failures": 2
+      },
+      {
+        "path": "fvbot/runner.py",
+        "score": 57.5,
+        "level": "medium",
+        "edits": 29,
+        "tool_errors": 0,
+        "test_failures": 2
+      },
+      {
+        "path": "fvbot/strategy.py",
+        "score": 57.5,
+        "level": "medium",
+        "edits": 6,
+        "tool_errors": 0,
+        "test_failures": 3
+      },
+      {
+        "path": "fvbot/exchange.py",
+        "score": 50.0,
+        "level": "medium",
+        "edits": 6,
+        "tool_errors": 0,
+        "test_failures": 2
+      },
+      {
+        "path": "tests/test_sim_and_runner.py",
+        "score": 30.0,
+        "level": "medium",
+        "edits": 1,
+        "tool_errors": 0,
+        "test_failures": 1
+      }
+    ],
+    "error": null
+  }
+}

@@ -7,7 +7,7 @@
 
 **Outrider shows where AI coding agents struggle in your codebase, and sends an ultra-fast scout ahead of them there.**
 
-Jump to: [For judges](#for-judges) · [Real-world example](#real-world-example) · [Run it](#run-it) · [Eval](#eval)
+Jump to: [For judges](#for-judges) · [Real-world example](#real-world-example) · [How the scout helps](#after-the-red-how-the-scout-helps-the-agent) · [Run it](#run-it) · [Eval](#eval)
 
 Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fireworks.ai/) (Indie track). Every line of this project was written in a Claude Code session routed through Fireworks Nexus.
 
@@ -53,7 +53,33 @@ Outrider pointed at a real trading-bot project of ours (`fairvenue-bot`), using 
 | `fvbot/model.py` | medium | 59.2 | 1 failed tool call, 2 failed test runs, 2 sessions |
 | `fvbot/strategy.py` | medium | 57.5 | 6 edits, 3 failed test runs, 2 sessions |
 
-**What happens next:** the next time a prompt names `config.py` or `risk.py`, the Claude Code hook sends the scout first. It reads those files, and the agent starts with checked facts about the exact lines and failing tests involved, before it touches the code. The red files are also the developer's shortlist for new tests or a refactor. Map data: [docs/runs/case-fairvenue-bot-map.json](docs/runs/case-fairvenue-bot-map.json).
+Map data: [docs/runs/case-fairvenue-bot-map.json](docs/runs/case-fairvenue-bot-map.json). The red files are also the developer's shortlist for new tests or a refactor.
+
+## After the red: how the scout helps the agent
+
+The map tells you where agents struggle. The scout changes what happens the next time an agent works there.
+
+**When it runs:** after you give a task that touches a hot file, before your agent takes its first step. With the Claude Code hook this is automatic: name a red or amber file in your prompt and the scout runs first; name only green files and it stays silent.
+
+**A real run on the red files above.** Task: *"Add a max_order_notional setting to fvbot/config.py that caps the USDC value of a single order, load it from the JSON config like the other values, and enforce it in fvbot/risk.py."* The scout (`deepseek-v4p1-flash-1214-ultrafast`) took 8 steps and handed over 10 claims, all 10 verified against the code, including:
+
+| Checked fact | What it saves the agent from |
+|---|---|
+| `fvbot/config.py:60`: `Config.load` coerces by the default's type, so a `Decimal` default needs no loader change | Rewriting the config loader for nothing |
+| `fvbot/config.py:51`: unknown config keys raise `ValueError` | Adding the key to `config.json` before the field exists, and failing |
+| `fvbot/risk.py:133`: `filter_actions` is the single enforcement point for order caps | Putting the cap in the wrong place |
+| `fvbot/risk.py:142`: the cap logic must skip `reduce_only` orders | Blocking the orders that close risk |
+| `tests/test_risk.py:118`: an existing test places ~120.5 USDC with the default config | Choosing a default that breaks existing tests |
+| `config.json:3`: Decimal values are stored as strings | A deployed config that silently keeps the default |
+
+Without the briefing, the agent has to find each of these by exploring, or by failing the tests first, which is exactly the trail that made these files red. Record: [docs/runs/case-fairvenue-bot-brief.json](docs/runs/case-fairvenue-bot-brief.json).
+
+**What it changes, measured:**
+
+- **Fewer steps to a fix:** with the briefing, the ultra-fast model needed 6.0 → 4.6 steps (n = 10) and 6.12 → 5.12 steps (n = 8).
+- **More tasks solved by a cheaper model:** with the same briefings, `glm-flash-latest` passed 6/8 → 7/8 hard tasks. The task it gained: without the briefing it added raw floats and returned 2.01 instead of 2.02; the briefing quoted the exact lines and the rounding behaviour, and it rounded each entry and passed.
+- **No made-up context:** every claim the agent receives was checked against the code; claims that do not check out are dropped before the agent sees them.
+
 
 ## For judges
 
