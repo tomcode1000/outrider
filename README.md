@@ -4,8 +4,11 @@
 [![tests](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tomcode1000/outrider/main/docs/assets/test-summary.json)](docs/assets/test-summary.json)
 [![CodeQL](https://github.com/tomcode1000/outrider/actions/workflows/codeql.yml/badge.svg)](https://github.com/tomcode1000/outrider/actions/workflows/codeql.yml)
 ![built with Fireworks Nexus](https://img.shields.io/badge/built%20with-Fireworks%20Nexus-ff5a1f)
+[![live site](https://img.shields.io/badge/live-outrider--one.vercel.app-3b82f6)](https://outrider-one.vercel.app)
 
 **Outrider shows where AI coding agents struggle in your codebase, and sends an ultra-fast scout ahead of them there.**
+
+**Live site:** https://outrider-one.vercel.app · example map: https://outrider-one.vercel.app/demo/map.html
 
 Jump to: [For judges](#for-judges) · [Real-world example](#real-world-example) · [How the scout helps](#after-the-red-how-the-scout-helps-the-agent) · [Run it](#run-it) · [Eval](#eval)
 

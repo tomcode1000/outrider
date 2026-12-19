@@ -13,3 +13,4 @@ build/
 dist/
 report.xml
 .outrider/
+.vercel/
