@@ -22,7 +22,7 @@ Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fi
 - **What it does:** reads the Claude Code session logs already on your machine, maps every file by how much agents struggled there (red, amber, green), and before a task in a hard area sends an ultra-fast scout that hands your agent a short briefing. Every claim in the briefing is checked; anything unverified is dropped.
 - **Why it matters:** the agent starts at the right lines with checked facts instead of re-exploring the hardest parts of your repo.
 - **How it helps the agent after the red:** on a real trading-bot project, the map flagged `config.py` and `risk.py` red. For the next task there, the scout handed the agent 10 checked facts before its first step (where the cap must go, which orders to skip, which existing test a wrong default would break), the mistakes that made those files red. [See the example](#after-the-red-how-the-scout-helps-the-agent).
-- **Measured:** a weaker model passed **6/8 → 7/8** hard tasks with the same briefings; the ultra-fast model needed **16-23% fewer steps** (n = 8 and n = 10 tasks); a live brief through Nexus Auto verified **9 of 9** claims.
+- **Measured:** across 3 fast models and 9 repeated runs of 8 hard tasks, briefed runs took **22-25% fewer steps** for every model and passed **7/8 in every run** (63/72 with the briefing vs 57/67 without). A live brief through Nexus Auto verified **9 of 9** claims.
 - **Where it works:** in your agent (Claude Code hook, MCP tool `outrider_brief`), in the terminal (`outrider brief`), and in a local web app (`outrider serve`).
 - **Try it:** `python -m pip install -e .` then `python -m outrider serve` in a repo where you use Claude Code. Landing page: [docs/index.html](docs/index.html) · example map: [docs/demo/map.html](docs/demo/map.html) · docs: [docs/docs.html](docs/docs.html).
 
@@ -102,6 +102,7 @@ Outrider's scout follows a mechanism that has been tested at a much larger scale
 | Claim | Evidence |
 |---|---|
 | Demo video: the problem, a live run on a real project, and how Nexus was used | [YouTube, 2:31](https://youtu.be/PVVBO7F5yvE) |
+| Repeated eval, 3 fast models x 3 runs x 8 hard tasks: 22-25% fewer steps with the briefing for every model; 7/8 passed in every briefed run (63/72 vs 57/67 without) | [docs/runs/eval-hard-repeated.md](docs/runs/eval-hard-repeated.md) · [raw runs](docs/runs/rep/) |
 | Outrider reads real Claude Code transcripts, including the model that served each turn (Nexus routing trail) | [tests/test_transcripts.py](tests/test_transcripts.py) · [outrider/transcripts.py](outrider/transcripts.py) |
 | Parsing never crashes on a bad transcript: malformed lines are counted and skipped; unreadable files are skipped | `test_malformed_lines_are_counted_not_fatal`, `test_load_sessions_skips_unreadable_file` in [tests/test_transcripts.py](tests/test_transcripts.py) |
 | Edge cases are covered: CRLF files, invalid UTF-8, non-object JSON, unicode paths, duplicate and orphan results, missing message ids, odd tool inputs | [tests/test_transcripts_edge.py](tests/test_transcripts_edge.py) |
@@ -266,6 +267,20 @@ Same 8 hard tasks, same briefings (reused verbatim from the run above, generated
 With the briefing the weaker model solved one more task (6/8 → 7/8) in fewer steps (5.5 → 4.88). The task it gained, `running-balance-rounding`: without the briefing it added raw floats and produced 2.01 instead of 2.02; with the briefing, which quotes `total += entry["amount"]` and `round(total, 2)` and flags the rounding behaviour, it rounded each entry half up and passed. Raw runs: [docs/runs/eval-hard-glm-flash-2026-12-18.json](docs/runs/eval-hard-glm-flash-2026-12-18.json) (with [a re-run record](docs/runs/eval-hard-glm-flash-checkout-rerun.json)).
 
 The harness can also separate the two roles: `--model` picks the scout's model, `--fixer-model` the fixing agent's, and `--reuse-briefings <report.json>` reuses the briefings from an earlier run so two fixers are compared on identical briefings.
+
+### Repeated runs: 3 models x 3 runs
+
+The hard set again, with fresh briefings from the scout (generated once and reused unchanged, so every model sees identical briefings), each fixer run 3 times per condition:
+
+| Fixer model | Without briefing | With briefing | Mean steps |
+|---|---|---|---|
+| `deepseek-v4p1-flash-1214-ultrafast` | 19/22 (86%), per run 7, 6, 7 | 21/24 (88%), 7 every run | 6.0 → 4.71 (-22%) |
+| `glm-flash-latest` | 19/23 (83%), per run 6, 6, 7 | 21/24 (88%), 7 every run | 5.26 → 4.12 (-22%) |
+| `kimi-fast-latest` | 19/22 (86%), per run 6, 7, 7 | 21/24 (88%), 7 every run | 5.5 → 4.12 (-25%) |
+
+The briefing cut steps by 22-25% for every model, and every briefed run passed 7/8. Five baseline runs could not reach the API (network errors); they are excluded and listed, not counted as failures. Aggregate: [docs/runs/eval-hard-repeated.md](docs/runs/eval-hard-repeated.md); every run's raw report: [docs/runs/rep/](docs/runs/rep/).
+
+**Limit:** `checkout-order` failed in every condition for every model. It needs coordinated changes across three modules, and a single briefing does not get a fast model there.
 
 ## How a file gets its score
 

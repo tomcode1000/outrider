@@ -206,8 +206,9 @@ python -m outrider brief "..." --save-run docs/runs   <span class="c"># save the
           <tr><td>Easy, 10 tasks</td><td>deepseek-v4p1-flash-1214-ultrafast</td><td>10/10</td><td>10/10</td><td>6.0 → 4.6</td></tr>
           <tr><td>Hard, 8 tasks</td><td>deepseek-v4p1-flash-1214-ultrafast</td><td>7/8</td><td>7/8</td><td>6.12 → 5.12</td></tr>
           <tr><td>Hard, 8 tasks</td><td>glm-flash-latest (same briefings)</td><td>6/8</td><td>7/8</td><td>5.5 → 4.88</td></tr>
+          <tr><td>Hard, 8 tasks × 3 runs</td><td>3 fast models (DeepSeek ultrafast, GLM flash, Kimi fast)</td><td>57/67</td><td>63/72 (7/8 every run)</td><td>−22% to −25%</td></tr>
         </table>
-        <p>One run per condition on seeded repositories. Reports: <a href="runs/eval-2026-12-18.md">easy</a> · <a href="runs/eval-hard-2026-12-18.md">hard</a> · <a href="runs/eval-hard-glm-flash-2026-12-18.md">weaker fixer</a> · <a href="runs/2026-12-18T124539Z-brief.json">live brief</a>. 664 automated tests run in CI on Linux and Windows, Python 3.11 and 3.12.</p>
+        <p>One run per condition on seeded repositories. Reports: <a href="runs/eval-hard-repeated.md">repeated runs</a> · <a href="runs/eval-2026-12-18.md">easy</a> · <a href="runs/eval-hard-2026-12-18.md">hard</a> · <a href="runs/eval-hard-glm-flash-2026-12-18.md">weaker fixer</a> · <a href="runs/2026-12-18T124539Z-brief.json">live brief</a>. 664 automated tests run in CI on Linux and Windows, Python 3.11 and 3.12.</p>
       </section>
 
       <section id="privacy">

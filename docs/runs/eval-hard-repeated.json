@@ -1,0 +1,393 @@
+{
+ "deepseek-v4p1-flash-1214-ultrafast": {
+  "runs": 3,
+  "files": [
+   "hard-ds-1.json",
+   "hard-ds-2.json",
+   "hard-ds-3.json"
+  ],
+  "conditions": {
+   "baseline": {
+    "passed": 19,
+    "total": 22,
+    "pass_rate": 0.864,
+    "per_run": [
+     7,
+     6,
+     7
+    ],
+    "mean_steps": 6.0,
+    "excluded_network_errors": 2
+   },
+   "briefing": {
+    "passed": 21,
+    "total": 24,
+    "pass_rate": 0.875,
+    "per_run": [
+     7,
+     7,
+     7
+    ],
+    "mean_steps": 4.71,
+    "excluded_network_errors": 0
+   }
+  },
+  "tasks": {
+   "checkout-order": {
+    "baseline": [
+     false,
+     false,
+     false
+    ],
+    "briefing": [
+     false,
+     false,
+     false
+    ]
+   },
+   "coupon-stack-cap": {
+    "baseline": [
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "overdue-days": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "prorate-month-length": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "running-balance-order": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "running-balance-rounding": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "split-largest-remainder": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "tiered-marginal": {
+    "baseline": [
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   }
+  }
+ },
+ "glm-flash-latest": {
+  "runs": 3,
+  "files": [
+   "hard-glm-1.json",
+   "hard-glm-2.json",
+   "hard-glm-3.json"
+  ],
+  "conditions": {
+   "baseline": {
+    "passed": 19,
+    "total": 23,
+    "pass_rate": 0.826,
+    "per_run": [
+     6,
+     6,
+     7
+    ],
+    "mean_steps": 5.26,
+    "excluded_network_errors": 1
+   },
+   "briefing": {
+    "passed": 21,
+    "total": 24,
+    "pass_rate": 0.875,
+    "per_run": [
+     7,
+     7,
+     7
+    ],
+    "mean_steps": 4.12,
+    "excluded_network_errors": 0
+   }
+  },
+  "tasks": {
+   "checkout-order": {
+    "baseline": [
+     false,
+     false,
+     false
+    ],
+    "briefing": [
+     false,
+     false,
+     false
+    ]
+   },
+   "coupon-stack-cap": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "overdue-days": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "prorate-month-length": {
+    "baseline": [
+     true,
+     false,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "running-balance-order": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "running-balance-rounding": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "split-largest-remainder": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "tiered-marginal": {
+    "baseline": [
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   }
+  }
+ },
+ "kimi-fast-latest": {
+  "runs": 3,
+  "files": [
+   "hard-kimi-1.json",
+   "hard-kimi-2.json",
+   "hard-kimi-3.json"
+  ],
+  "conditions": {
+   "baseline": {
+    "passed": 19,
+    "total": 22,
+    "pass_rate": 0.864,
+    "per_run": [
+     6,
+     7,
+     7
+    ],
+    "mean_steps": 5.5,
+    "excluded_network_errors": 2
+   },
+   "briefing": {
+    "passed": 21,
+    "total": 24,
+    "pass_rate": 0.875,
+    "per_run": [
+     7,
+     7,
+     7
+    ],
+    "mean_steps": 4.12,
+    "excluded_network_errors": 0
+   }
+  },
+  "tasks": {
+   "checkout-order": {
+    "baseline": [
+     false,
+     false,
+     false
+    ],
+    "briefing": [
+     false,
+     false,
+     false
+    ]
+   },
+   "coupon-stack-cap": {
+    "baseline": [
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "overdue-days": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "prorate-month-length": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "running-balance-order": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "running-balance-rounding": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "split-largest-remainder": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   },
+   "tiered-marginal": {
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "briefing": [
+     true,
+     true,
+     true
+    ]
+   }
+  }
+ }
+}
