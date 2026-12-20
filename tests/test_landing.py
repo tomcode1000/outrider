@@ -374,3 +374,21 @@ def test_run_records_contain_no_local_paths():
         text = record.read_text(encoding="utf-8")
         assert str(home) not in text and str(home).replace("\\", "\\\\") not in text, record.name
         assert str(ROOT) not in text and str(ROOT).replace("\\", "\\\\") not in text, record.name
+
+
+def test_scout_replay_page_uses_the_real_run_record():
+    html = (DOCS / "demo" / "scout.html").read_text(encoding="utf-8")
+    assert "Replay of a real run" in html
+    assert "../runs/case-fairvenue-bot-brief.json" in html
+    assert (DOCS / "runs" / "case-fairvenue-bot-brief.json").is_file()
+    assert "<script src=" not in html and not re.search(r'src="https?://', html)
+    for ref in re.findall(r'href="([^"#]+)"', html):
+        if not ref.startswith(("http://", "https://")):
+            assert (DOCS / "demo" / ref).resolve().exists(), ref
+
+
+def test_site_links_the_replay_from_the_hero_and_the_example_map():
+    assert 'href="demo/scout.html"' in page()
+    demo = DEMO.read_text(encoding="utf-8")
+    assert 'href="scout.html"' in demo
+    assert '$("replay-link").hidden = !data.note;' in demo

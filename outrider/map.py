@@ -446,6 +446,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
         <p class="sub">This is a static snapshot, so it cannot call the scout. Run Outrider in your repository to scout a task:</p>
         <span class="code">python -m outrider serve</span>
         <p class="hint">The scout needs FIREWORKS_API_KEY in the environment or a .env file.</p>
+        <a class="btn primary" id="replay-link" href="scout.html" style="margin-top:14px" hidden>Watch a real scout run (replay)</a>
       </div>
       <form class="card scoutform" id="scout-form" style="margin-top:22px">
         <div class="bolt"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
@@ -529,6 +530,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
 
   $("mode").textContent = data.live ? "Local Mode" : "Static snapshot";
   $("example-banner").hidden = !data.note;
+  $("replay-link").hidden = !data.note;
   $("ver").textContent = data.version ? "v" + data.version : "";
   if (data.live) {
     $("reload").hidden = false;

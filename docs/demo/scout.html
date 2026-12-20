@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outrider — scout run replay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .wrapx { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+  .notice { display: flex; gap: 12px; align-items: flex-start; background: rgba(59,130,246,.10); border: 1px solid rgba(59,130,246,.35); border-radius: 10px; padding: 12px 16px; margin: 0 0 24px; font-size: 15px; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+  .lbl { font: 700 13px var(--f, Manrope, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .task { font: 500 17px/1.5 var(--mono); color: var(--text); background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-height: 76px; }
+  .caret { display: inline-block; width: 9px; height: 18px; background: var(--acc, #5b9dff); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .run { display: flex; align-items: center; gap: 18px; }
+  .spin { width: 42px; height: 42px; border-radius: 50%; border: 5px solid var(--line); border-top-color: #3b82f6; animation: sp 0.9s linear infinite; flex: none; }
+  .spin.done { animation: none; border-color: var(--easy); }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .steps { display: flex; gap: 6px; margin-top: 10px; }
+  .steps span { width: 34px; height: 26px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); display: grid; place-items: center; font: 700 12px var(--mono); color: var(--muted); }
+  .steps span.on { background: #1c2a45; border-color: #3b82f6; color: #fff; }
+  .claims { list-style: none; padding: 0; margin: 0; }
+  .claims li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); opacity: 0; transform: translateY(10px); transition: opacity .35s, transform .35s; }
+  .claims li.show { opacity: 1; transform: none; }
+  .claims li:first-child { border-top: 0; }
+  .mark2 { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 800 16px var(--mono); background: var(--panel-2); color: var(--muted); }
+  .mark2.ok { background: var(--easy); color: #fff; }
+  .claims .t { color: var(--text); font-size: 16px; }
+  .claims code { display: block; margin-top: 4px; white-space: pre-wrap; word-break: break-all; }
+  .claims .why { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+  .sum { font: 800 22px var(--f, Manrope, sans-serif); }
+  .sum .g { color: #5fd39b; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"><span class="g"></span><span class="s"></span><span class="r"></span><span class="b"></span></span>Outrider</a>
+    <nav><a href="map.html">Example map</a><a href="../docs.html">Docs</a><a class="btn primary small" href="https://github.com/tomcode1000/outrider">View on GitHub</a></nav>
+  </div>
+</header>
+<main class="wrapx">
+  <p class="eyebrow">See it work</p>
+  <h1 style="font-size:40px;margin:0 0 10px">A real scout run, replayed</h1>
+  <div class="notice"><span>ℹ</span><span><b>Replay of a real run</b> recorded on 19 Dec 2026 on a real trading-bot project (fairvenue-bot), whose two red files are <code>config.py</code> and <code>risk.py</code>. The claims, quotes and verification results below are the recorded ones; only the waiting time is shortened (the real run took about 70 seconds). To run the scout live, install Outrider and use your own Fireworks key.</span></div>
+
+  <div class="box">
+    <div class="lbl">1 · The task</div>
+    <div class="task" id="task"><span class="caret"></span></div>
+  </div>
+
+  <div class="box hide" id="scoutbox">
+    <div class="lbl">2 · The scout explores the repo</div>
+    <div class="run"><div class="spin" id="spin"></div><div><b id="runtxt">Scout is reading and searching the code…</b><div style="color:var(--muted);font-size:14px" id="model"></div><div class="steps" id="steps"></div></div></div>
+  </div>
+
+  <div class="box hide" id="claimbox">
+    <div class="lbl">3 · Every claim is checked against the real code</div>
+    <ul class="claims" id="claims"></ul>
+  </div>
+
+  <div class="box hide" id="sumbox">
+    <div class="sum" id="sum"></div>
+    <p style="color:var(--muted);margin:6px 0 0">These checked facts go to the coding agent before its first step. Anything that does not check out is dropped and never reaches the agent.</p>
+    <div class="row">
+      <button class="btn primary" id="again" type="button">Replay</button>
+      <a class="btn" href="map.html">Open the example map</a>
+      <a class="btn" href="../runs/case-fairvenue-bot-brief.json">Raw run record</a>
+      <a class="btn" href="../docs.html#getting-started">Run it yourself</a>
+    </div>
+  </div>
+  <p id="err" class="hide" style="color:#ff9a9a"></p>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var run = 0;
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+  function where(c) {
+    if (c.kind === 'fact') return c.path + ':' + c.line + '  ' + (c.quote || '').trim();
+    if (c.kind === 'symbol') return c.name + ' in ' + c.path;
+    if (c.kind === 'repro') return c.command;
+    return '';
+  }
+  async function play(rec) {
+    var me = ++run, b = rec.brief;
+    ['scoutbox', 'claimbox', 'sumbox'].forEach(function (id) { $(id).classList.add('hide'); });
+    var task = $('task'); task.textContent = ''; var caret = el('span', 'caret'); task.appendChild(caret);
+    for (var i = 0; i < rec.task.length; i++) { if (me !== run) return; task.insertBefore(document.createTextNode(rec.task[i]), caret); await sleep(14); }
+    caret.remove();
+    await sleep(400);
+    $('scoutbox').classList.remove('hide'); $('spin').classList.remove('done');
+    $('runtxt').textContent = 'Scout is reading and searching the code…';
+    $('model').textContent = 'Model: ' + (b.model || rec.models[0]) + ' via Fireworks';
+    var steps = $('steps'); steps.textContent = '';
+    for (var s = 1; s <= b.steps; s++) { var sp = el('span', '', String(s)); steps.appendChild(sp); }
+    for (s = 0; s < b.steps; s++) { if (me !== run) return; steps.children[s].classList.add('on'); await sleep(450); }
+    $('spin').classList.add('done');
+    $('runtxt').textContent = b.claims.length + ' claims submitted. Checking each one…';
+    $('claimbox').classList.remove('hide');
+    var list = $('claims'); list.textContent = '';
+    for (var k = 0; k < b.claims.length; k++) {
+      if (me !== run) return;
+      var c = b.claims[k], li = el('li'), m = el('span', 'mark2', '…'), body = el('div');
+      body.appendChild(el('span', 't', c.note || where(c)));
+      body.appendChild(el('code', '', where(c)));
+      var why = el('span', 'why', 'checking…'); body.appendChild(why);
+      li.appendChild(m); li.appendChild(body); list.appendChild(li);
+      await sleep(30); li.classList.add('show');
+      await sleep(420);
+      if (c.verified) { m.textContent = '✓'; m.classList.add('ok'); why.textContent = 'Verified: ' + c.reason; }
+      else { m.textContent = '✗'; why.textContent = 'Dropped: ' + c.reason; }
+      await sleep(260);
+    }
+    $('sumbox').classList.remove('hide');
+    $('sum').innerHTML = '';
+    $('sum').appendChild(document.createTextNode(b.claims.length + ' submitted · '));
+    $('sum').appendChild(el('span', 'g', b.verified + ' verified'));
+    $('sum').appendChild(document.createTextNode(' · ' + b.dropped + ' dropped'));
+  }
+  fetch('../runs/case-fairvenue-bot-brief.json').then(function (r) { return r.json(); }).then(function (rec) {
+    $('again').addEventListener('click', function () { play(rec); window.scrollTo(0, 0); });
+    play(rec);
+  }).catch(function () {
+    var e = $('err'); e.classList.remove('hide');
+    e.textContent = 'Could not load the run record. Open this page from the website (outrider-one.vercel.app) or a local web server.';
+  });
+})();
+</script>
+</body>
+</html>
