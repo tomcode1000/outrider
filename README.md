@@ -5,11 +5,10 @@
 [![CodeQL](https://github.com/tomcode1000/outrider/actions/workflows/codeql.yml/badge.svg)](https://github.com/tomcode1000/outrider/actions/workflows/codeql.yml)
 ![built with Fireworks Nexus](https://img.shields.io/badge/built%20with-Fireworks%20Nexus-ff5a1f)
 [![live site](https://img.shields.io/badge/live-outrider--one.vercel.app-3b82f6)](https://outrider-one.vercel.app)
-[![demo video](https://img.shields.io/badge/demo%20video-YouTube-ff0000)](https://youtu.be/PVVBO7F5yvE)
 
 **Outrider shows where AI coding agents struggle in your codebase, and sends an ultra-fast scout ahead of them there.**
 
-**Demo video (2:31):** https://youtu.be/PVVBO7F5yvE · **Live site:** https://outrider-one.vercel.app · example map: https://outrider-one.vercel.app/demo/map.html
+**Live site:** https://outrider-one.vercel.app · example map: https://outrider-one.vercel.app/demo/map.html
 
 Jump to: [For judges](#for-judges) · [Real-world example](#real-world-example) · [How the scout helps](#after-the-red-how-the-scout-helps-the-agent) · [Run it](#run-it) · [Eval](#eval)
 
@@ -101,7 +100,7 @@ Outrider's scout follows a mechanism that has been tested at a much larger scale
 
 | Claim | Evidence |
 |---|---|
-| Demo video: the problem, a live run on a real project, and how Nexus was used | [YouTube, 2:31](https://youtu.be/PVVBO7F5yvE) |
+| Demo video: the problem, a live run on a real project, and how Nexus was used | Recorded on the buildathon submission recorder and attached to the submission |
 | Repeated eval, 3 fast models x 3 runs x 8 hard tasks: 22-25% fewer steps with the briefing for every model; 7/8 passed in every briefed run (63/72 vs 57/67 without) | [docs/runs/eval-hard-repeated.md](docs/runs/eval-hard-repeated.md) · [raw runs](docs/runs/rep/) |
 | Outrider reads real Claude Code transcripts, including the model that served each turn (Nexus routing trail) | [tests/test_transcripts.py](tests/test_transcripts.py) · [outrider/transcripts.py](outrider/transcripts.py) |
 | Parsing never crashes on a bad transcript: malformed lines are counted and skipped; unreadable files are skipped | `test_malformed_lines_are_counted_not_fatal`, `test_load_sessions_skips_unreadable_file` in [tests/test_transcripts.py](tests/test_transcripts.py) |
@@ -123,7 +122,7 @@ Outrider's scout follows a mechanism that has been tested at a much larger scale
 | 664 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
 | Security scanning on every push | [CodeQL workflow](.github/workflows/codeql.yml) |
 
-**Live vs simulated:** the map, the scout, the briefings and every eval number come from real runs (records in `docs/runs/`). The CI test suite uses a scripted fake model so it needs no API key. Demo video: https://youtu.be/PVVBO7F5yvE. Live site: https://outrider-one.vercel.app.
+**Live vs simulated:** the map, the scout, the briefings and every eval number come from real runs (records in `docs/runs/`). The CI test suite uses a scripted fake model so it needs no API key. Live site: https://outrider-one.vercel.app.
 
 ## Status
 
