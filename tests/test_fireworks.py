@@ -388,3 +388,71 @@ def test_failed_call_is_not_added_to_history(monkeypatch):
     with pytest.raises(FireworksError):
         client.chat([])
     assert client.history == []
+
+
+# --- retries -------------------------------------------------------------------
+
+
+def _no_sleep(monkeypatch):
+    slept = []
+    monkeypatch.setattr("outrider.fireworks.time.sleep", lambda s: slept.append(s))
+    return slept
+
+
+def test_dropped_connection_is_retried_then_succeeds(monkeypatch):
+    slept = _no_sleep(monkeypatch)
+    calls = {"n": 0}
+
+    def flaky(request, timeout=None):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise urllib.error.URLError("getaddrinfo failed")
+        return FakeHTTPResponse(json.dumps(payload("ok")).encode("utf-8"))
+
+    monkeypatch.setattr("outrider.fireworks.urllib.request.urlopen", flaky)
+    resp = FireworksClient(api_key="k").chat([])
+    assert resp.content == "ok"
+    assert calls["n"] == 3
+    assert slept == [2.0, 5.0]
+
+
+def test_persistent_network_failure_raises_after_retries(monkeypatch):
+    slept = _no_sleep(monkeypatch)
+
+    def down(request, timeout=None):
+        raise urllib.error.URLError("getaddrinfo failed")
+
+    monkeypatch.setattr("outrider.fireworks.urllib.request.urlopen", down)
+    with pytest.raises(FireworksError, match="could not reach Fireworks"):
+        FireworksClient(api_key="k").chat([])
+    assert len(slept) == 2
+
+
+@pytest.mark.parametrize("code", [429, 503])
+def test_busy_server_is_retried(monkeypatch, code):
+    _no_sleep(monkeypatch)
+    calls = {"n": 0}
+
+    def busy(request, timeout=None):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise urllib.error.HTTPError(request.full_url, code, "busy", {}, io.BytesIO(b"{}"))
+        return FakeHTTPResponse(json.dumps(payload("ok")).encode("utf-8"))
+
+    monkeypatch.setattr("outrider.fireworks.urllib.request.urlopen", busy)
+    assert FireworksClient(api_key="k").chat([]).content == "ok"
+    assert calls["n"] == 2
+
+
+def test_client_errors_are_not_retried(monkeypatch):
+    slept = _no_sleep(monkeypatch)
+    calls = {"n": 0}
+
+    def unauthorized(request, timeout=None):
+        calls["n"] += 1
+        raise urllib.error.HTTPError(request.full_url, 401, "no", {}, io.BytesIO(b'{"error": "bad key"}'))
+
+    monkeypatch.setattr("outrider.fireworks.urllib.request.urlopen", unauthorized)
+    with pytest.raises(FireworksError, match="HTTP 401"):
+        FireworksClient(api_key="k").chat([])
+    assert calls["n"] == 1 and slept == []

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Iterable
@@ -24,6 +25,10 @@ DEFAULT_MODEL = "auto"
 API_KEY_ENV = "FIREWORKS_API_KEY"
 MODEL_ENV = "OUTRIDER_MODEL"
 BASE_URL_ENV = "FIREWORKS_BASE_URL"
+#: Waits before retrying a dropped connection or a busy server (seconds). Empty = no retries.
+RETRY_DELAYS = (2.0, 5.0)
+#: HTTP statuses worth retrying: rate limited or temporarily unavailable.
+RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -135,6 +140,36 @@ class FireworksClient:
         #: Every request body (no auth header) and raw response payload, in order.
         self.history: list[dict[str, Any]] = []
 
+    def _send(self, request: urllib.request.Request) -> str:
+        """POST once, retrying dropped connections, timeouts and busy-server errors."""
+        attempts = len(RETRY_DELAYS) + 1
+        for attempt in range(attempts):
+            last = attempt == attempts - 1
+            try:
+                with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                    return response.read().decode("utf-8", errors="replace")
+            except urllib.error.HTTPError as exc:
+                if exc.code in RETRY_STATUSES and not last:
+                    time.sleep(RETRY_DELAYS[attempt])
+                    continue
+                detail = ""
+                try:
+                    detail = exc.read().decode("utf-8", errors="replace")[:500]
+                except Exception:  # pragma: no cover - best effort only
+                    pass
+                raise FireworksError(scrub(f"HTTP {exc.code} from Fireworks: {detail}", self.api_key)) from None
+            except urllib.error.URLError as exc:
+                if not last:
+                    time.sleep(RETRY_DELAYS[attempt])
+                    continue
+                raise FireworksError(f"could not reach Fireworks: {scrub(str(exc.reason), self.api_key)}") from None
+            except (TimeoutError, ConnectionError):
+                if not last:
+                    time.sleep(RETRY_DELAYS[attempt])
+                    continue
+                raise FireworksError(f"Fireworks request timed out after {self.timeout:.0f}s") from None
+        raise FireworksError("could not reach Fireworks")  # pragma: no cover - loop always returns or raises
+
     def chat(
         self,
         messages: list[dict[str, Any]],
@@ -167,20 +202,7 @@ class FireworksClient:
             },
             method="POST",
         )
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                raw = response.read().decode("utf-8", errors="replace")
-        except urllib.error.HTTPError as exc:
-            detail = ""
-            try:
-                detail = exc.read().decode("utf-8", errors="replace")[:500]
-            except Exception:  # pragma: no cover - best effort only
-                pass
-            raise FireworksError(scrub(f"HTTP {exc.code} from Fireworks: {detail}", self.api_key)) from None
-        except urllib.error.URLError as exc:
-            raise FireworksError(f"could not reach Fireworks: {scrub(str(exc.reason), self.api_key)}") from None
-        except TimeoutError:
-            raise FireworksError(f"Fireworks request timed out after {self.timeout:.0f}s") from None
+        raw = self._send(request)
 
         try:
             payload = json.loads(raw)

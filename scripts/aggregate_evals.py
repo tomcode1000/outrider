@@ -15,6 +15,11 @@ from pathlib import Path
 CONDITIONS = ("baseline", "briefing")
 
 
+def infra_failure(result: dict) -> bool:
+    """True when a run failed because the model API could not be reached, not because the model failed."""
+    return str(result.get("error") or "").startswith("FireworksError")
+
+
 def load_reports(folder: str | Path) -> list[dict]:
     reports = []
     for path in sorted(Path(folder).glob("*.json")):
@@ -33,7 +38,8 @@ def aggregate(reports: list[dict]) -> dict:
     for model, reps in sorted(by_model.items()):
         entry = {"runs": len(reps), "files": [r["_file"] for r in reps], "conditions": {}, "tasks": {}}
         for cond in CONDITIONS:
-            results = [res for r in reps for res in r["results"] if res["condition"] == cond]
+            all_results = [res for r in reps for res in r["results"] if res["condition"] == cond]
+            results = [res for res in all_results if not infra_failure(res)]
             per_run = [sum(1 for res in r["results"] if res["condition"] == cond and res["passed"]) for r in reps]
             total = len(results)
             passed = sum(1 for res in results if res["passed"])
@@ -43,11 +49,12 @@ def aggregate(reports: list[dict]) -> dict:
                 "pass_rate": round(passed / total, 3) if total else 0.0,
                 "per_run": per_run,
                 "mean_steps": round(sum(res["steps"] for res in results) / total, 2) if total else 0.0,
+                "excluded_network_errors": len(all_results) - total,
             }
         tasks = sorted({res["task_id"] for r in reps for res in r["results"]})
         for task in tasks:
             entry["tasks"][task] = {
-                cond: [res["passed"] for r in reps for res in r["results"] if res["task_id"] == task and res["condition"] == cond]
+                cond: [res["passed"] for r in reps for res in r["results"] if res["task_id"] == task and res["condition"] == cond and not infra_failure(res)]
                 for cond in CONDITIONS
             }
         out[model] = entry
