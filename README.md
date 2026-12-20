@@ -8,6 +8,8 @@
 
 **Outrider shows where AI coding agents struggle in your codebase, and sends an ultra-fast scout ahead of them there.**
 
+On 8 hard billing tasks, the scout cut the coding agent's steps by 22–25% for all three fast models tested, and every claim it handed over was checked in code before the agent saw it.
+
 **Live site:** https://outrider-one.vercel.app · example map: https://outrider-one.vercel.app/demo/map.html
 
 Jump to: [For judges](#for-judges) · [Real-world example](#real-world-example) · [How the scout helps](#after-the-red-how-the-scout-helps-the-agent) · [Run it](#run-it) · [Eval](#eval)

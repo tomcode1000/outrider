@@ -44,6 +44,19 @@ def test_landing_page_sections():
         assert anchor in html
 
 
+MEASURED_LINE = (
+    "On 8 hard billing tasks, the scout cut the coding agent's steps by 22–25% for all three fast models tested, "
+    "and every claim it handed over was checked in code before the agent saw it."
+)
+
+
+def test_readme_and_site_open_with_the_same_measured_line():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert MEASURED_LINE in page()
+    assert MEASURED_LINE in readme
+    assert readme.index(MEASURED_LINE) < readme.index("## In 30 seconds")
+
+
 def test_landing_page_uses_the_approved_brand_copy():
     html = page().replace("&#39;", "'")
     for line in [
@@ -58,6 +71,7 @@ def test_landing_page_uses_the_approved_brand_copy():
         "Your repo stays on your machine.",
         "Give the next task a better starting point.",
         "Explore the map", "Read the docs", "View on GitHub",
+        MEASURED_LINE,
     ]:
         assert line in html, line
 

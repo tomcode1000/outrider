@@ -48,6 +48,7 @@ header.top nav a.btn { color: #fff; }
 .hero .tag { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.12; letter-spacing: -.02em; font-weight: 700; margin: 0 0 22px; }
 .hero .tag span { display: block; color: #8fb6ff; }
 .hero p.lead { color: var(--muted); font-size: 17px; max-width: 540px; margin: 0 0 28px; }
+.hero p.proof { color: var(--text, #e8ecf4); font-size: 15px; font-weight: 600; line-height: 1.45; max-width: 540px; margin: 0 0 24px; padding-left: 12px; border-left: 3px solid var(--accent); }
 .hero .buttons { display: flex; gap: 12px; flex-wrap: wrap; }
 .built { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; margin-top: 26px; }
 .built svg { color: #f2b13c; width: 18px; height: 18px; }
