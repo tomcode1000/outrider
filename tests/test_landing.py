@@ -55,6 +55,8 @@ def test_readme_and_site_open_with_the_same_measured_line():
     assert MEASURED_LINE in page()
     assert MEASURED_LINE in readme
     assert readme.index(MEASURED_LINE) < readme.index("## In 30 seconds")
+    html = page()
+    assert html.index('id="problem"') < html.index(MEASURED_LINE) < html.index('id="map"'), "the value line sits under the problem, not in the crowded hero"
 
 
 def test_landing_page_uses_the_approved_brand_copy():
