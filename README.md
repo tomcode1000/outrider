@@ -12,6 +12,8 @@
 
 Jump to: [For judges](#for-judges) · [Real-world example](#real-world-example) · [How the scout helps](#after-the-red-how-the-scout-helps-the-agent) · [Run it](#run-it) · [Eval](#eval)
 
+**Category:** Indie track · Nexus Auto, open and closed weights · coding agent: Claude Code
+
 Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fireworks.ai/) (Indie track). Every line of this project was written in a Claude Code session routed through Fireworks Nexus.
 
 ## In 30 seconds
@@ -86,6 +88,14 @@ Without the briefing, the agent has to find each of these by exploring, or by fa
 - **No made-up context:** every claim the agent receives was checked against the code; claims that do not check out are dropped before the agent sees them.
 
 
+## External evidence
+
+Outrider's scout follows a mechanism that has been tested at a much larger scale:
+
+- **Scrouting** ([arXiv 2608.04804](https://arxiv.org/abs/2608.04804)): a small model scouts the repository first and hands over claims that are "sandbox-verified, with false claims stripped before delivery". On 266 SWE-bench Pro tasks it matched the best single model (159 vs 158 solved) at about a fifth of the cost per solve. The ablation shows "the handoff rather than the routing decision carries the result", and the handoff lifted the cheaper fixers while slightly hurting the strongest. Our own eval below shows the same pattern on a shipped tool: the strong fast model reaches the same pass rate in fewer steps, and a cheaper model solves more.
+- **SWE-agent** ([arXiv 2405.15793](https://arxiv.org/abs/2405.15793)): "Any attempt at editing has a 90.5% chance of eventually being successful. This probability drops off to 57.2% after a single failed edit." Failed edits compound, which is why Outrider maps where they happen.
+- **AGENTS.md study, ETH Zürich** ([arXiv 2602.11988](https://arxiv.org/abs/2602.11988)): repository context files "do not generally improve task success rates, while increasing inference cost by over 20%". So Outrider writes per-task, verified briefings, not a notes file.
+
 ## For judges
 
 | Claim | Evidence |
@@ -107,7 +117,7 @@ Without the briefing, the agent has to find each of these by exploring, or by fa
 | Before/after eval on 10 seeded tasks (`deepseek-v4p1-flash-1214-ultrafast`): baseline 10/10, briefing 10/10; mean steps 6.0 → 4.6, mean seconds 13.95 → 12.56 | [docs/runs/eval-2026-12-18.md](docs/runs/eval-2026-12-18.md) · [raw JSON](docs/runs/eval-2026-12-18.json) |
 | Harder eval (8 billing tasks, subtler and multi-file bugs, same model): baseline 7/8, briefing 7/8; mean steps 6.12 → 5.12, mean seconds 14.28 → 12.86 | [docs/runs/eval-hard-2026-12-18.md](docs/runs/eval-hard-2026-12-18.md) · [raw JSON](docs/runs/eval-hard-2026-12-18.json) |
 | Harder eval with a weaker fixer (`glm-flash-latest`) and the same ultra-fast briefings: baseline 6/8 (75%), briefing 7/8 (88%); the flipped task `running-balance-rounding` failed at 2.01 vs 2.02 without the briefing | [docs/runs/eval-hard-glm-flash-2026-12-18.md](docs/runs/eval-hard-glm-flash-2026-12-18.md) · [raw JSON](docs/runs/eval-hard-glm-flash-2026-12-18.json) |
-| 653 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
+| 656 tests, run on Linux and Windows, Python 3.11 and 3.12 | [CI workflow](.github/workflows/ci.yml) · [docs/assets/test-summary.json](docs/assets/test-summary.json) |
 | Security scanning on every push | [CodeQL workflow](.github/workflows/codeql.yml) |
 
 **Live vs simulated:** the map, the scout, the briefings and every eval number come from real runs (records in `docs/runs/`). The CI test suite uses a scripted fake model so it needs no API key. Demo video and the hosted landing page link: added before submission.
@@ -165,7 +175,7 @@ python -m outrider brief "..." --model deepseek-v4p1-flash-1214-ultrafast --json
 python -m outrider brief "..." --save-run docs/runs              # also save the scrubbed request/response record
 python -m outrider eval --model deepseek-v4p1-flash-1214-ultrafast --out docs/runs/eval.json
 
-python -m pytest                           # 653 tests
+python -m pytest                           # 656 tests
 ```
 
 `python -m outrider ...` works everywhere Python is on PATH. If your Python's `Scripts` directory is on PATH (common on macOS/Linux and python.org installs on Windows), the short `outrider ...` form works too; on Microsoft Store Python for Windows it usually does not.

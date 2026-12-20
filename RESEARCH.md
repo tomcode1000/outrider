@@ -12,7 +12,7 @@ This research was done on 2026-12-18, before the build started, with AI assistan
 |---|---|
 | 66% of developers name "AI solutions that are almost right, but not quite" as their top frustration (Stack Overflow 2025 survey). | [Syncfusion summary](https://dev.to/syncfusion/why-ai-coding-agents-fail-in-large-codebases-and-how-to-fix-it-1cak) |
 | Finding where the problem is (localization) is the primary bottleneck for coding agents; failed runs are 12–82% longer than successful ones. | [Inside the Scaffold, arXiv 2604.03515](https://arxiv.org/pdf/2604.03515) |
-| Once an edit fails, agents rarely recover: the chance of eventual edit success falls from 90.5% to 57.2% after one failed edit (SWE-agent). | [SWE-agent study notes](https://github.com/jjakimoto/research-issues/issues/1593) |
+| After one failed edit, the chance that an edit eventually succeeds falls from 90.5% to 57.2% ("Any attempt at editing has a 90.5% chance of eventually being successful. This probability drops off to 57.2% after a single failed edit.") | [SWE-agent, Yang et al. 2024, arXiv 2405.15793](https://arxiv.org/abs/2405.15793) |
 | Even the strongest models are "still far from being proficient debuggers", especially the cheaper ones. | [debug-gym, Microsoft Research](https://www.microsoft.com/en-us/research/blog/debug-gym-an-environment-for-ai-coding-tools-to-learn-how-to-debug-code-like-programmers/) |
 
 Developers see the failures one session at a time. Nothing shows them **where** in their own codebase agents keep struggling.
