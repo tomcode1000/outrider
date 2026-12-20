@@ -674,3 +674,52 @@ def test_claim_summary_variants():
     assert Claim(kind="symbol", path="a.py", name="f", note="n").summary() == "`f` in `a.py` - n"
     assert Claim(kind="repro", command="pytest").summary() == "`pytest` fails"
     assert Claim(kind="weird", reason="unknown claim kind").summary() == "weird: unknown claim kind"
+
+
+# --- cut-off submissions ------------------------------------------------------
+
+
+def test_scout_asks_for_more_room_per_reply(repo):
+    from outrider.scout import SCOUT_MAX_TOKENS
+
+    client = FakeClient([ChatResponse(content=None, model="m", tool_calls=[tc("c1", "submit_brief", {"claims": []})])])
+    scout_brief("task", str(repo), client, runner=failing_runner)
+    assert client.calls[0]["max_tokens"] == SCOUT_MAX_TOKENS >= 4096
+
+
+def test_cut_off_submission_is_rejected_and_resubmitted(repo):
+    broken = {"id": "c1", "type": "function", "function": {"name": "submit_brief", "arguments": '{"claims": [{"kind": "symbol", "path": "app/ca'}}
+    client = FakeClient(
+        [
+            ChatResponse(content=None, model="m", tool_calls=[broken]),
+            ChatResponse(content=None, model="m", tool_calls=[tc("c2", "submit_brief", {"claims": [{"kind": "symbol", "path": "app/calc.py", "name": "add"}]})]),
+        ]
+    )
+    brief = scout_brief("task", str(repo), client, max_steps=3, runner=failing_runner)
+    tool_msgs = [m for m in client.calls[1]["messages"] if m.get("role") == "tool"]
+    assert "cut off" in tool_msgs[-1]["content"]
+    assert brief.error is None
+    assert [c.verified for c in brief.claims] == [True]
+
+
+def test_cut_off_submission_on_the_last_step_gets_one_extra_round(repo):
+    broken = {"id": "c1", "type": "function", "function": {"name": "submit_brief", "arguments": "{not json"}}
+    client = FakeClient(
+        [
+            ChatResponse(content=None, model="m", tool_calls=[broken]),
+            ChatResponse(content=None, model="m", tool_calls=[tc("c2", "submit_brief", {"claims": [{"kind": "symbol", "path": "app/calc.py", "name": "add"}]})]),
+        ]
+    )
+    brief = scout_brief("task", str(repo), client, max_steps=1, runner=failing_runner)
+    forced = {"type": "function", "function": {"name": "submit_brief"}}
+    assert [c["tool_choice"] for c in client.calls] == [forced, forced]
+    assert brief.steps == 2
+    assert len(brief.verified) == 1
+
+
+def test_cut_off_submission_twice_still_ends(repo):
+    broken = {"id": "c1", "type": "function", "function": {"name": "submit_brief", "arguments": "{not json"}}
+    client = FakeClient([ChatResponse(content=None, model="m", tool_calls=[broken]) for _ in range(3)])
+    brief = scout_brief("task", str(repo), client, max_steps=1, runner=failing_runner)
+    assert brief.steps == 2
+    assert brief.error == "scout did not submit a brief"

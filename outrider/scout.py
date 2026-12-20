@@ -29,6 +29,8 @@ from .signals import FileSignals, is_test_command, resolve_in_repo
 from .transcripts import normalize_path
 
 MAX_CLAIMS = 25
+#: Room for one scout reply; a ten-claim submission with notes needs well over 1,500 tokens.
+SCOUT_MAX_TOKENS = 4096
 MAX_READ_LINES = 200
 MAX_TOOL_OUTPUT = 8000
 MAX_GREP_MATCHES = 40
@@ -440,6 +442,16 @@ def _user_prompt(task: str, hot_files: list[dict[str, Any]], max_steps: int = 10
     return "\n\n".join(parts)
 
 
+def _arguments_broken(raw: Any) -> bool:
+    """True when the model sent arguments as text that is not a JSON object (for example cut off mid-way)."""
+    if not isinstance(raw, str) or not raw.strip():
+        return False
+    try:
+        return not isinstance(json.loads(raw), dict)
+    except json.JSONDecodeError:
+        return True
+
+
 def _parse_arguments(raw: Any) -> dict[str, Any]:
     if isinstance(raw, dict):
         return raw
@@ -483,9 +495,12 @@ def scout_brief(
     submitted: list[dict[str, Any]] | None = None
 
     force_submit = {"type": "function", "function": {"name": "submit_brief"}}
-    for step in range(1, max_steps + 1):
-        tool_choice: Any = force_submit if step == max_steps else "auto"
-        response = client.chat(messages, tools=SCOUT_TOOLS, tool_choice=tool_choice)
+    last_step = max_steps
+    step = 0
+    while step < last_step:
+        step += 1
+        tool_choice: Any = force_submit if step == last_step else "auto"
+        response = client.chat(messages, tools=SCOUT_TOOLS, tool_choice=tool_choice, max_tokens=SCOUT_MAX_TOKENS)
         brief.steps = step
         brief.model = response.model or brief.model
         assistant_message: dict[str, Any] = {"role": "assistant", "content": response.content or ""}
@@ -499,7 +514,12 @@ def scout_brief(
             function = call.get("function") or {}
             name = function.get("name") or ""
             args = _parse_arguments(function.get("arguments"))
-            if name == "submit_brief":
+            if name == "submit_brief" and _arguments_broken(function.get("arguments")):
+                output = ("error: your submit_brief arguments were cut off or were not valid JSON, so nothing was received. "
+                          "Call submit_brief again with fewer, shorter claims.")
+                if step == last_step and last_step == max_steps:
+                    last_step += 1  # one extra forced round to resubmit
+            elif name == "submit_brief":
                 submitted = args.get("claims") if isinstance(args.get("claims"), list) else []
                 output = "Brief received."
             elif name == "read_file":
